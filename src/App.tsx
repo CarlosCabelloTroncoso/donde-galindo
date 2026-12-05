@@ -2,9 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Clock,
   MapPin,
-  Gift,
-  Sparkles,
-  MessageCircle,
   ArrowDown,
 } from 'lucide-react';
 import {
@@ -68,15 +65,6 @@ export default function App() {
     scrollProgress < 0.34 ? 0 : scrollProgress < 0.68 ? 1 : 2;
   const activeStage = SCROLL_STAGES[activeStageIndex];
 
-  const openWhatsAppInquiry = (topic: string) => {
-    const text = `Hola ${SHOP_INFO.name}! Quisiera consultar por ${topic}.`;
-    window.open(
-      `https://wa.me/${SHOP_INFO.whatsappNumber}?text=${encodeURIComponent(text)}`,
-      '_blank',
-      'noopener,noreferrer'
-    );
-  };
-
   return (
     <div className="min-h-screen bg-[#FAF6F0] text-[#2C221E]">
       {/* Boutique Navbar (Marietta-inspired luminous header) */}
@@ -100,9 +88,6 @@ export default function App() {
             </a>
             <a href="#carta" className="transition-colors hover:text-[#2C221E]">
               La Carta
-            </a>
-            <a href="#eventos" className="transition-colors hover:text-[#2C221E]">
-              Eventos
             </a>
             <a href="#contacto" className="transition-colors hover:text-[#2C221E]">
               Contacto
@@ -269,69 +254,6 @@ export default function App() {
 
       {/* Interactive Boutique Menu */}
       <MenuSection />
-
-      {/* Eventos & Gift Cards (Marietta-inspired boutique services) */}
-      <section
-        id="eventos"
-        className="border-t border-[#E6DACB] bg-[#F3ECE2] py-24 px-4 sm:px-6 lg:px-8"
-      >
-        <div className="mx-auto max-w-5xl">
-          <div className="mb-12 text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.34em] text-[#6E7F6B]">
-              Experiencias Especiales
-            </p>
-            <h2 className="mt-2 font-display text-5xl font-medium italic text-[#2C221E]">
-              Eventos & Gift Cards
-            </h2>
-          </div>
-
-          <div className="grid gap-8 md:grid-cols-2">
-            <div className="flex flex-col justify-between rounded-3xl border border-[#DFD2C2] bg-[#FAF6F0] p-8 sm:p-10">
-              <div>
-                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#6E7F6B]/15 text-[#52634F]">
-                  <Sparkles className="h-5 w-5" />
-                </div>
-                <h3 className="mt-5 font-display text-3xl font-semibold text-[#2C221E]">
-                  Celebraciones & Reservas
-                </h3>
-                <p className="mt-3 text-sm leading-relaxed text-[#6F6259]">
-                  ¿Cumpleaños, reunión familiar o celebración especial? Preparamos
-                  mesas y pedidos especiales de heladería y restaurante para tu grupo.
-                </p>
-              </div>
-              <button
-                onClick={() => openWhatsAppInquiry('reservas o eventos especiales')}
-                className="mt-7 inline-flex w-fit items-center gap-2 rounded-full border border-[#2C221E] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#2C221E] transition-colors hover:bg-[#2C221E] hover:text-[#FAF6F0]"
-              >
-                <MessageCircle className="h-4 w-4" />
-                Cotizar por WhatsApp
-              </button>
-            </div>
-
-            <div className="flex flex-col justify-between rounded-3xl border border-[#DFD2C2] bg-[#FAF6F0] p-8 sm:p-10">
-              <div>
-                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#B58952]/15 text-[#B58952]">
-                  <Gift className="h-5 w-5" />
-                </div>
-                <h3 className="mt-5 font-display text-3xl font-semibold text-[#2C221E]">
-                  Gift Cards Donde Galindo
-                </h3>
-                <p className="mt-3 text-sm leading-relaxed text-[#6F6259]">
-                  Regala una tarde de helados artesanales o una cena en Donde Galindo.
-                  Tarjetas de regalo digitales listas para enviar a quien quieras.
-                </p>
-              </div>
-              <button
-                onClick={() => openWhatsAppInquiry('una Gift Card de Donde Galindo')}
-                className="mt-7 inline-flex w-fit items-center gap-2 rounded-full border border-[#2C221E] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#2C221E] transition-colors hover:bg-[#2C221E] hover:text-[#FAF6F0]"
-              >
-                <MessageCircle className="h-4 w-4" />
-                Solicitar Gift Card
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* Contacto & Horarios */}
       <section
