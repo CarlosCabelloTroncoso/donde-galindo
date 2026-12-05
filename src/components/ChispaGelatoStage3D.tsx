@@ -104,38 +104,136 @@ function RealisticHeladoGLB({
   scoopsCount: 1 | 2 | 3;
 }) {
   const { scene } = useGLTF('/models/helado.glb');
+  const shaderRef = useRef<{ uniforms: { uFlavorMode: { value: number }; uRimY: { value: number } } } | null>(null);
 
-  // Clone once so we can safely adjust materials & normalize scale
+  const flavorModeMap: Record<string, number> = {
+    'chocolate-vainilla': 0,
+    'cookies-cream': 1,
+    pistacho: 2,
+    vainilla: 3,
+    frambuesa: 4,
+  };
+
+  // Clone once, normalize scale, and attach procedural flavor shader to the top ice-cream half only
   const { clonedScene, normalizedScale } = useMemo(() => {
     const clone = scene.clone(true);
     const box = new THREE.Box3().setFromObject(clone);
     const size = new THREE.Vector3();
     box.getSize(size);
     const maxDim = Math.max(size.x, size.y, size.z) || 1;
-    // Normalize height to ~3.2 units so it sits heroically on the pedestal
     const scale = 3.2 / maxDim;
-    return { clonedScene: clone, normalizedScale: scale };
-  }, [scene]);
+    // Cone occupies roughly the bottom 48% of the bounding box
+    const rimY = box.min.y + size.y * 0.48;
 
-  // Apply subtle realistic tint to ice-cream meshes while preserving waffle cone texture
-  useEffect(() => {
-    const tint = new THREE.Color(flavor.tintColor);
-    clonedScene.traverse((obj) => {
+    clone.traverse((obj) => {
       if ((obj as THREE.Mesh).isMesh) {
         const mesh = obj as THREE.Mesh;
-        const name = (mesh.name || '').toLowerCase();
-        const isCone = name.includes('cone') || name.includes('waffle') || name.includes('barquillo');
         if (mesh.material && !Array.isArray(mesh.material)) {
-          const mat = mesh.material as THREE.MeshStandardMaterial;
-          if (!isCone && mat.color) {
-            mat.color.copy(tint);
-            mat.roughness = Math.min(mat.roughness ?? 0.4, 0.35);
-            mat.needsUpdate = true;
-          }
+          const mat = (mesh.material as THREE.MeshStandardMaterial).clone();
+          mat.roughness = 0.36;
+          mat.onBeforeCompile = (shader) => {
+            shader.uniforms.uFlavorMode = { value: 0 };
+            shader.uniforms.uRimY = { value: rimY };
+            shaderRef.current = shader as unknown as {
+              uniforms: { uFlavorMode: { value: number }; uRimY: { value: number } };
+            };
+
+            shader.vertexShader = shader.vertexShader
+              .replace(
+                '#include <common>',
+                `#include <common>
+                varying vec3 vLocalPos;`
+              )
+              .replace(
+                '#include <begin_vertex>',
+                `#include <begin_vertex>
+                vLocalPos = position;`
+              );
+
+            shader.fragmentShader = shader.fragmentShader
+              .replace(
+                '#include <common>',
+                `#include <common>
+                uniform float uFlavorMode;
+                uniform float uRimY;
+                varying vec3 vLocalPos;
+
+                float hash31(vec3 p) {
+                  p = fract(p * 0.1031);
+                  p += dot(p, p.yzx + 33.33);
+                  return fract((p.x + p.y) * p.z);
+                }
+
+                float valueNoise(vec3 p) {
+                  vec3 i = floor(p);
+                  vec3 f = fract(p);
+                  f = f * f * (3.0 - 2.0 * f);
+                  return mix(
+                    mix(mix(hash31(i + vec3(0,0,0)), hash31(i + vec3(1,0,0)), f.x),
+                        mix(hash31(i + vec3(0,1,0)), hash31(i + vec3(1,1,0)), f.x), f.y),
+                    mix(mix(hash31(i + vec3(0,0,1)), hash31(i + vec3(1,0,1)), f.x),
+                        mix(hash31(i + vec3(0,1,1)), hash31(i + vec3(1,1,1)), f.x), f.y),
+                    f.z
+                  );
+                }`
+              )
+              .replace(
+                '#include <map_fragment>',
+                `#include <map_fragment>
+                float iceMask = smoothstep(uRimY - 0.04, uRimY + 0.05, vLocalPos.y);
+                if (iceMask > 0.01 && uFlavorMode > 0.5) {
+                  vec3 p = vLocalPos * 18.0;
+                  float nBig = valueNoise(p);
+                  float nFine = valueNoise(p * 2.8);
+                  float swirl = sin(vLocalPos.y * 16.0 + atan(vLocalPos.z, vLocalPos.x) * 3.0) * 0.5 + 0.5;
+                  vec3 targetCol = diffuseColor.rgb;
+
+                  if (uFlavorMode < 1.5) {
+                    // 1: Cookies & Cream (crema blanca + trozos y migas de galleta Oreo)
+                    vec3 cream = vec3(0.95, 0.92, 0.86);
+                    float chunks = smoothstep(0.68, 0.74, nBig);
+                    float crumbs = smoothstep(0.76, 0.82, nFine);
+                    vec3 cookie = vec3(0.11, 0.08, 0.07);
+                    targetCol = mix(cream, cookie, clamp(chunks * 0.92 + crumbs * 0.65, 0.0, 1.0));
+                  } else if (uFlavorMode < 2.5) {
+                    // 2: Pistacho Artesanal (verde pistacho + trocitos tostados)
+                    vec3 baseP = mix(vec3(0.50, 0.68, 0.36), vec3(0.62, 0.78, 0.45), swirl * 0.6);
+                    float nuts = smoothstep(0.74, 0.80, nBig);
+                    targetCol = mix(baseP, vec3(0.32, 0.42, 0.20), nuts * 0.75);
+                  } else if (uFlavorMode < 3.5) {
+                    // 3: Vainilla Cremosa (vainilla tibia + puntitos de vaina)
+                    vec3 van = mix(vec3(0.96, 0.89, 0.74), vec3(0.99, 0.94, 0.82), swirl);
+                    float specks = smoothstep(0.84, 0.89, nFine);
+                    targetCol = mix(van, vec3(0.22, 0.14, 0.08), specks * 0.7);
+                  } else {
+                    // 4: Frambuesa & Crema (vetas de frambuesa + crema + semillitas)
+                    vec3 berry = vec3(0.82, 0.16, 0.36);
+                    vec3 cream = vec3(0.98, 0.88, 0.90);
+                    vec3 marbled = mix(berry, cream, smoothstep(0.35, 0.75, swirl));
+                    float seeds = smoothstep(0.82, 0.87, nFine);
+                    targetCol = mix(marbled, vec3(0.45, 0.06, 0.16), seeds * 0.65);
+                  }
+
+                  // Preserve subtle original shading luminance for realism
+                  float origLum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+                  float shade = mix(0.82, 1.12, clamp(origLum, 0.0, 1.0));
+                  diffuseColor.rgb = mix(diffuseColor.rgb, targetCol * shade, iceMask);
+                }`
+              );
+          };
+          mesh.material = mat;
         }
       }
     });
-  }, [clonedScene, flavor.tintColor]);
+
+    return { clonedScene: clone, normalizedScale: scale };
+  }, [scene]);
+
+  useEffect(() => {
+    if (shaderRef.current) {
+      shaderRef.current.uniforms.uFlavorMode.value = flavorModeMap[flavor.id] ?? 0;
+    }
+  }, [flavor.id]);
 
   // Slight heroic scale boost for Simple -> Doble -> Triple
   const sizeMultiplier = scoopsCount === 1 ? 0.92 : scoopsCount === 2 ? 1.0 : 1.08;
