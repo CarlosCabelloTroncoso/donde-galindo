@@ -1,265 +1,519 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowDown } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, MapPin, Clock, MessageCircle, X, Plus, Minus } from 'lucide-react';
 import {
-  FLAVOR_PRESETS,
-  GelatoScene3D,
-  type FlavorPreset,
-} from './components/GelatoScene3D';
-import { MenuSection } from './components/MenuSection';
-import { DondeEstamosSection } from './components/DondeEstamosSection';
-import { SiguenosSection } from './components/SiguenosSection';
-import { SHOP_INFO } from './data/menu';
+  CHISPA_FLAVORS,
+  ChispaGelatoStage3D,
+  type ChispaFlavor,
+} from './components/ChispaGelatoStage3D';
+import { ChispaMenuSection } from './components/ChispaMenuSection';
+import { MENU_ITEMS, SHOP_INFO, formatCLP, type MenuItem } from './data/menu';
 
-const SCROLL_STAGES = [
-  {
-    step: '01',
-    label: 'Barquillo Simple',
-    price: '$1.500',
-    description:
-      'Una bola artesanal servida en crujiente Barquillo San Francisco de la mejor calidad.',
-  },
-  {
-    step: '02',
-    label: 'Barquillo Doble',
-    price: '$2.000',
-    description:
-      'Dos sabores a elección con el equilibrio perfecto entre fruta fresca y cremosidad.',
-  },
-  {
-    step: '03',
-    label: 'Barquillo Triple',
-    price: '$3.500',
-    description:
-      'Tres bolas generosas coronadas con salsa artesanal y barquillo crocante.',
-  },
-];
+const GOOGLE_MAPS_URL = 'https://share.google/oyM2kPDKGUhSfeERl';
+
+function RatingDots({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="flex items-center justify-between border-b border-[#f8efdd]/25 py-2.5">
+      <span className="font-mono-label text-[11px] text-[#f8efdd]/90">{label}</span>
+      <div className="flex gap-1.5">
+        {[1, 2, 3, 4, 5].map((dot) => (
+          <span
+            key={dot}
+            className={`h-2.5 w-2.5 rounded-full border border-[#f8efdd] ${
+              dot <= value ? 'bg-[#f8efdd]' : 'bg-transparent'
+            }`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function App() {
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [activeFlavor, setActiveFlavor] = useState<FlavorPreset>(FLAVOR_PRESETS[0]);
+  const [activeFlavor, setActiveFlavor] = useState<ChispaFlavor>(CHISPA_FLAVORS[0]);
+  const [scoopsCount, setScoopsCount] = useState<1 | 2 | 3>(2);
+  const [cart, setCart] = useState<Record<string, { item: MenuItem; qty: number }>>({});
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const el = scrollContainerRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const totalScrollable = el.offsetHeight - window.innerHeight;
-      if (totalScrollable <= 0) return;
-      const scrolled = Math.min(Math.max(-rect.top, 0), totalScrollable);
-      setScrollProgress(scrolled / totalScrollable);
-    };
+  const sizePrices: Record<1 | 2 | 3, { label: string; price: number; id: string }> = {
+    1: { label: 'Simple', price: 1500, id: 'helado-simple' },
+    2: { label: 'Doble', price: 2000, id: 'helado-doble' },
+    3: { label: 'Triple', price: 3500, id: 'helado-triple' },
+  };
 
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleScroll);
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleScroll);
-    };
-  }, []);
+  const addToCart = (item: MenuItem) => {
+    setCart((prev) => ({
+      ...prev,
+      [item.id]: { item, qty: (prev[item.id]?.qty ?? 0) + 1 },
+    }));
+  };
 
-  const activeStageIndex =
-    scrollProgress < 0.34 ? 0 : scrollProgress < 0.68 ? 1 : 2;
-  const activeStage = SCROLL_STAGES[activeStageIndex];
+  const removeFromCart = (itemId: string) => {
+    setCart((prev) => {
+      const existing = prev[itemId];
+      if (!existing) return prev;
+      if (existing.qty <= 1) {
+        const next = { ...prev };
+        delete next[itemId];
+        return next;
+      }
+      return { ...prev, [itemId]: { ...existing, qty: existing.qty - 1 } };
+    });
+  };
+
+  const addCurrentCone = () => {
+    const targetId = sizePrices[scoopsCount].id;
+    const item = MENU_ITEMS.find((m) => m.id === targetId);
+    if (item) {
+      addToCart(item);
+      setDrawerOpen(true);
+    }
+  };
+
+  const cartEntries = Object.values(cart);
+  const totalItems = cartEntries.reduce((s, e) => s + e.qty, 0);
+  const totalPrice = cartEntries.reduce((s, e) => s + e.item.price * e.qty, 0);
+
+  const sendWhatsAppOrder = () => {
+    const lines = [
+      `Hola ${SHOP_INFO.name}! Quisiera pedir:`,
+      '',
+      ...cartEntries.map(
+        ({ item, qty }) => `• ${qty}x ${item.name} (${formatCLP(item.price * qty)})`
+      ),
+      '',
+      `*Total estimado: ${formatCLP(totalPrice)}*`,
+    ];
+    window.open(
+      `https://wa.me/${SHOP_INFO.whatsappNumber}?text=${encodeURIComponent(lines.join('\n'))}`,
+      '_blank',
+      'noopener,noreferrer'
+    );
+  };
 
   return (
-    <div className="min-h-screen bg-white text-[#1B365D]">
-      {/* Clean Mediterranean Navbar (Il Maestrale style) */}
-      <header className="fixed top-0 left-0 right-0 z-40 border-b border-[#E5EBF2] bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-          <a href="#inicio" className="flex flex-col">
-            <span className="font-display text-2xl font-bold tracking-wide text-[#1B365D]">
-              Donde Galindo
-            </span>
-            <span className="text-[10px] font-bold uppercase tracking-[0.28em] text-[#C88A3B]">
-              Gelatería & Restaurante
+    <div
+      className="min-h-screen transition-colors duration-700"
+      style={{ backgroundColor: activeFlavor.bg }}
+    >
+      {/* Chispa-exact Fixed Top Navbar */}
+      <header className="fixed top-0 left-0 right-0 z-40 px-5 py-4 sm:px-10">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between">
+          {/* Left Starburst + GALINDO Wordmark */}
+          <a href="#top" className="flex items-center gap-2.5 text-[#f8efdd]">
+            <svg className="h-6 w-6 fill-[#f8efdd]" viewBox="0 0 24 24">
+              <path d="M12 0l2.6 7.4L22 5l-5.2 6L24 14l-7.8 1.2L18 23l-6-5.4L6 23l1.8-7.8L0 14l7.2-3L2 5l7.4 2.4z" />
+            </svg>
+            <span className="font-display text-2xl tracking-tight text-[#f8efdd]">
+              GALINDO
             </span>
           </a>
 
-          <nav className="hidden items-center gap-7 text-xs font-bold uppercase tracking-[0.16em] text-[#5A6B82] md:flex">
-            <a href="#inicio" className="transition-colors hover:text-[#1B365D]">
-              Inicio
+          {/* Center Nav Links */}
+          <nav className="hidden items-center gap-7 text-sm font-semibold text-[#f8efdd] md:flex">
+            <a href="#sabores" className="transition-opacity hover:opacity-75">
+              Sabores
             </a>
-            <a href="#historia" className="transition-colors hover:text-[#1B365D]">
+            <a href="#carta" className="transition-opacity hover:opacity-75">
+              Carta
+            </a>
+            <a href="#historia" className="transition-opacity hover:opacity-75">
               Historia
             </a>
-            <a href="#carta" className="transition-colors hover:text-[#1B365D]">
-              Gelatos & Carta
-            </a>
-            <a
-              href="#donde-estamos"
-              className="transition-colors hover:text-[#1B365D]"
-            >
-              Dónde Estamos
-            </a>
-            <a href="#siguenos" className="transition-colors hover:text-[#1B365D]">
-              Síguenos
-            </a>
           </nav>
+
+          {/* Right Cream Pill Button (like Chispa's "Hielera 0") */}
+          <button
+            onClick={() => setDrawerOpen(true)}
+            className="flex items-center gap-2.5 rounded-full bg-[#f8efdd] py-1.5 pr-2 pl-4 text-sm font-bold text-[#1a1220] shadow-md transition-transform hover:scale-105"
+          >
+            <span>Pedido</span>
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#ffb000] text-xs font-extrabold text-[#1a1220]">
+              {totalItems}
+            </span>
+          </button>
         </div>
       </header>
 
-      {/* Inicio: Hero + Scroll-driven 3D Gelato */}
+      {/* SECTION 1: HERO (Chispa-exact full-screen vibrant 3D stage) */}
       <section
-        id="inicio"
-        ref={scrollContainerRef}
-        className="relative h-[280vh] bg-gradient-to-b from-[#F5F8FB] via-white to-white"
+        id="top"
+        className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden px-5 pt-24 pb-8 sm:px-10"
       >
-        <div className="sticky top-0 flex h-screen w-full flex-col justify-between overflow-hidden pt-24 pb-6">
-          <div className="relative mx-auto grid h-full w-full max-w-6xl grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-            {/* Left Copy */}
-            <div className="z-10 flex flex-col justify-center lg:col-span-6">
-              <p className="text-xs font-bold uppercase tracking-[0.28em] text-[#C88A3B]">
-                Gelatería Artesanal · {SHOP_INFO.coneBrand}
-              </p>
+        {/* Top Monospace Eyebrow */}
+        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] justify-between">
+          <p className="font-mono-label text-[11px] text-[#f8efdd]/85">
+            GELATERÍA ARTESANAL · {SHOP_INFO.coneBrand}
+          </p>
+          <p className="font-mono-label hidden text-[11px] text-[#f8efdd]/85 sm:block">
+            {SHOP_INFO.hoursWeekday} · {SHOP_INFO.closedDay}
+          </p>
+        </div>
 
-              <h1 className="mt-3 font-display text-5xl font-semibold leading-[1.05] text-[#1B365D] sm:text-6xl lg:text-7xl">
-                {activeStage.label}
-              </h1>
+        {/* Giant Background Sun + GALINDO Wordmark behind 3D Stage */}
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
+          <div className="absolute -top-12 h-72 w-72 rounded-full bg-[#ffb000]/65 sm:h-96 sm:w-96" />
+          <span className="font-display select-none text-[24vw] leading-none text-[#f8efdd]/90">
+            GALINDO
+          </span>
+        </div>
 
-              <div className="mt-3 flex items-baseline gap-4">
-                <span className="font-display text-4xl font-bold text-[#C88A3B] sm:text-5xl">
-                  {activeStage.price}
-                </span>
-                <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7D8DA3]">
-                  Paso {activeStage.step} / 03
-                </span>
-              </div>
+        {/* Center Interactive 3D Stage */}
+        <div className="relative z-10 mx-auto h-[50vh] w-full max-w-5xl sm:h-[62vh]">
+          <ChispaGelatoStage3D flavor={activeFlavor} scoopsCount={scoopsCount} />
+        </div>
 
-              <p className="mt-4 max-w-md text-sm leading-relaxed text-[#5A6B82]">
-                {activeStage.description}
-              </p>
+        {/* Bottom Left Headline + CTAs / Bottom Right Drag & Scroll */}
+        <div className="relative z-20 mx-auto flex w-full max-w-[1440px] flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+          <div>
+            <h1 className="font-display text-4xl uppercase text-[#f8efdd] sm:text-6xl">
+              GELATO REAL.
+              <br />
+              BARQUILLO CRUJIENTE.
+            </h1>
+            <p className="font-script -mt-2 text-4xl text-[#ffb000] sm:text-5xl">
+              demasiado bueno.
+            </p>
 
-              {/* Flavor Selector */}
-              <div className="mt-6">
-                <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#7D8DA3]">
-                  Prueba combinaciones en 3D
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {FLAVOR_PRESETS.map((preset) => {
-                    const selected = preset.id === activeFlavor.id;
-                    return (
-                      <button
-                        key={preset.id}
-                        onClick={() => setActiveFlavor(preset)}
-                        className={`flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all ${
-                          selected
-                            ? 'border-[#1B365D] bg-[#1B365D] text-white'
-                            : 'border-[#DCE4EE] bg-white text-[#5A6B82] hover:border-[#1B365D]'
-                        }`}
-                      >
-                        <span className="flex -space-x-1">
-                          {preset.scoops.map((hex, i) => (
-                            <span
-                              key={i}
-                              className="h-2.5 w-2.5 rounded-full border border-white"
-                              style={{ backgroundColor: hex }}
-                            />
-                          ))}
-                        </span>
-                        <span>{preset.name}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Scroll indicator */}
-              <div className="mt-7 flex items-center gap-2.5">
-                {SCROLL_STAGES.map((stage, idx) => (
-                  <div
-                    key={stage.step}
-                    className={`h-1.5 rounded-full transition-all duration-300 ${
-                      idx === activeStageIndex
-                        ? 'w-10 bg-[#1B365D]'
-                        : idx < activeStageIndex
-                        ? 'w-4 bg-[#1B365D]/40'
-                        : 'w-4 bg-[#DCE4EE]'
-                    }`}
-                  />
-                ))}
-              </div>
-            </div>
-
-            {/* Right 3D Canvas */}
-            <div className="relative flex h-[44vh] items-center justify-center lg:col-span-6 lg:h-[74vh]">
-              <div className="relative h-full w-full max-w-md rounded-3xl border border-[#E5EBF2] bg-gradient-to-b from-[#F0F5FA] to-white shadow-sm">
-                <GelatoScene3D
-                  scrollProgress={scrollProgress}
-                  flavorPreset={activeFlavor}
-                />
-              </div>
+            <div className="mt-6 flex flex-wrap items-center gap-5">
+              <a
+                href="#sabores"
+                className="inline-flex items-center gap-2.5 rounded-full bg-[#1a1220] px-7 py-3.5 text-sm font-bold text-[#f8efdd] transition-transform hover:scale-105"
+              >
+                Conoce los sabores <ArrowRight className="h-4 w-4" />
+              </a>
+              <a
+                href="#carta"
+                className="inline-flex items-center gap-1.5 border-b border-[#f8efdd] pb-1 text-sm font-medium text-[#f8efdd] transition-opacity hover:opacity-80"
+              >
+                o ver la carta <ArrowRight className="h-3.5 w-3.5" />
+              </a>
             </div>
           </div>
 
-          <div className="pointer-events-none flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-[#7D8DA3]">
-            <ArrowDown className="h-3.5 w-3.5 animate-bounce text-[#C88A3B]" />
-            <span>Desliza para ver Simple · Doble · Triple</span>
+          <div className="font-mono-label flex items-center gap-4 text-[11px] text-[#f8efdd]/85">
+            <span className="inline-flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-[#ffb000]" />
+              ARRASTRA EL CONO
+            </span>
+            <span>SCROLL ↓</span>
           </div>
         </div>
       </section>
 
-      {/* Historia */}
+      {/* SECTION 2: (02) LOS SABORES (Chispa-exact interactive flavor + dot ratings + price) */}
+      <section
+        id="sabores"
+        className="relative z-10 flex min-h-screen flex-col justify-between border-t border-[#f8efdd]/15 px-5 py-20 sm:px-10"
+      >
+        <div className="mx-auto flex w-full max-w-[1440px] justify-between">
+          <p className="font-mono-label text-xs text-[#f8efdd]/90">(02) LOS SABORES</p>
+          <p className="font-mono-label text-xs text-[#f8efdd]/90">
+            SIMPLE · DOBLE · TRIPLE
+          </p>
+        </div>
+
+        <div className="mx-auto my-auto grid w-full max-w-[1440px] items-center gap-10 py-10 lg:grid-cols-12">
+          {/* Left Flavor Info */}
+          <div className="lg:col-span-4">
+            <p className="font-mono-label text-xs text-[#f8efdd]/85">
+              {activeFlavor.number} — {activeFlavor.code}
+            </p>
+            <h2 className="font-display mt-2 text-5xl uppercase text-[#f8efdd] sm:text-6xl">
+              {activeFlavor.name}
+            </h2>
+            <p className="mt-4 text-base font-medium text-[#f8efdd]/90">
+              {activeFlavor.subtitle}
+            </p>
+
+            {/* Size Switcher (Simple / Doble / Triple) */}
+            <div className="mt-6 flex flex-wrap gap-2">
+              {([1, 2, 3] as const).map((count) => (
+                <button
+                  key={count}
+                  onClick={() => setScoopsCount(count)}
+                  className={`rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider transition-all ${
+                    scoopsCount === count
+                      ? 'bg-[#1a1220] text-[#f8efdd]'
+                      : 'border border-[#f8efdd]/40 text-[#f8efdd] hover:bg-[#f8efdd]/15'
+                  }`}
+                >
+                  {sizePrices[count].label} ({formatCLP(sizePrices[count].price)})
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Center 3D Preview */}
+          <div className="h-[46vh] w-full lg:col-span-4 lg:h-[58vh]">
+            <ChispaGelatoStage3D flavor={activeFlavor} scoopsCount={scoopsCount} />
+          </div>
+
+          {/* Right Dot-Rating Meter + Price + Add Button (Chispa signature) */}
+          <div className="lg:col-span-4">
+            <div className="border-t border-[#f8efdd]/25">
+              <RatingDots label="DULCE" value={activeFlavor.ratings.dulce} />
+              <RatingDots label="CREMOSO" value={activeFlavor.ratings.cremoso} />
+              <RatingDots label="FRUTAL" value={activeFlavor.ratings.frutal} />
+              <RatingDots label="CRUJIENTE" value={activeFlavor.ratings.crujiente} />
+            </div>
+
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+              <span className="font-display text-5xl text-[#f8efdd] sm:text-6xl">
+                {formatCLP(sizePrices[scoopsCount].price)}
+              </span>
+              <button
+                onClick={addCurrentCone}
+                className="rounded-full bg-[#f8efdd] px-7 py-4 text-sm font-extrabold text-[#1a1220] shadow-lg transition-transform hover:scale-105"
+              >
+                Agregar al pedido +
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Circular Flavor Switcher (Chispa signature) */}
+        <div className="mx-auto flex items-center justify-center gap-3">
+          {CHISPA_FLAVORS.map((flav) => {
+            const isSelected = flav.id === activeFlavor.id;
+            return (
+              <button
+                key={flav.id}
+                onClick={() => setActiveFlavor(flav)}
+                title={flav.name}
+                className={`flex h-14 w-14 items-center justify-center rounded-full border-2 transition-transform hover:scale-110 ${
+                  isSelected
+                    ? 'scale-110 border-[#1a1220] bg-[#f8efdd] shadow-lg'
+                    : 'border-[#f8efdd]/40 bg-[#f8efdd]/20'
+                }`}
+              >
+                <span
+                  className="h-8 w-8 rounded-full border border-[#1a1220]/20"
+                  style={{ backgroundColor: flav.bg }}
+                />
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* SECTION 3: SOLID CREAM (#f8efdd) — LA CARTA */}
+      <ChispaMenuSection
+        cart={cart}
+        onAdd={addToCart}
+        onRemove={removeFromCart}
+      />
+
+      {/* SECTION 4: SOLID DARK INK (#1a1220) — HISTORIA & DÓNDE ESTAMOS */}
       <section
         id="historia"
-        className="border-t border-[#E5EBF2] bg-[#F5F8FB] py-24 px-4 sm:px-6 lg:px-8"
+        className="relative z-20 bg-[#1a1220] py-24 px-5 text-[#f8efdd] sm:px-10 lg:px-14"
       >
-        <div className="mx-auto max-w-4xl text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.28em] text-[#C88A3B]">
-            Nuestra Historia
-          </p>
-          <h2 className="mt-2 font-display text-4xl font-semibold text-[#1B365D] sm:text-5xl">
-            Tradición artesanal en cada barquillo
-          </h2>
-          <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[#5A6B82]">
-            En <strong>{SHOP_INFO.name}</strong> combinamos la pasión por la gelatería
-            artesanal —siempre servida en crujientes{' '}
-            <strong>{SHOP_INFO.coneBrand}</strong>— con el sabor generoso de nuestra
-            cocina chilena preparada al momento.
-          </p>
-          <div className="mt-10 grid gap-4 sm:grid-cols-3">
-            <div className="rounded-2xl border border-[#DCE4EE] bg-white p-6">
-              <p className="font-display text-3xl font-bold text-[#C88A3B]">$1.500</p>
-              <p className="mt-1 text-xs font-bold uppercase tracking-[0.18em] text-[#1B365D]">
-                Barquillo Simple
-              </p>
+        <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-7">
+            <p className="font-mono-label text-xs text-[#ffb000]">
+              (04) HISTORIA & UBICACIÓN
+            </p>
+            <h2 className="font-display mt-3 text-5xl uppercase text-[#f8efdd] sm:text-6xl">
+              BIENVENIDOS A DONDE GALINDO.
+            </h2>
+            <p className="font-script -mt-1 text-4xl text-[#ffb000] sm:text-5xl">
+              tradición y sabor real.
+            </p>
+            <p className="mt-6 max-w-xl text-base leading-relaxed text-[#f8efdd]/80">
+              Servimos helados artesanales en crujientes{' '}
+              <strong className="text-[#f8efdd]">{SHOP_INFO.coneBrand}</strong>{' '}
+              (Simple $1.500 · Doble $2.000 · Triple $3.500) junto a toda nuestra
+              cocina chilena preparada al momento.
+            </p>
+          </div>
+
+          <div className="space-y-6 rounded-3xl border border-[#f8efdd]/15 bg-[#241a2b] p-8 lg:col-span-5">
+            <div className="flex items-start gap-3.5">
+              <Clock className="mt-1 h-5 w-5 text-[#ffb000]" />
+              <div>
+                <p className="font-mono-label text-xs text-[#ffb000]">HORARIOS</p>
+                <p className="mt-1 text-lg font-bold text-[#f8efdd]">
+                  {SHOP_INFO.hoursWeekday}
+                </p>
+                <p className="text-sm text-[#f8efdd]/70">
+                  Lunes, Miércoles a Domingo · {SHOP_INFO.closedDay}
+                </p>
+              </div>
             </div>
-            <div className="rounded-2xl border border-[#DCE4EE] bg-white p-6">
-              <p className="font-display text-3xl font-bold text-[#C88A3B]">$2.000</p>
-              <p className="mt-1 text-xs font-bold uppercase tracking-[0.18em] text-[#1B365D]">
-                Barquillo Doble
-              </p>
-            </div>
-            <div className="rounded-2xl border border-[#DCE4EE] bg-white p-6">
-              <p className="font-display text-3xl font-bold text-[#C88A3B]">$3.500</p>
-              <p className="mt-1 text-xs font-bold uppercase tracking-[0.18em] text-[#1B365D]">
-                Barquillo Triple
-              </p>
+
+            <div className="flex items-start gap-3.5 border-t border-[#f8efdd]/10 pt-5">
+              <MapPin className="mt-1 h-5 w-5 text-[#ffb000]" />
+              <div>
+                <p className="font-mono-label text-xs text-[#ffb000]">DÓNDE ESTAMOS</p>
+                <p className="mt-1 text-sm text-[#f8efdd]/80">
+                  {SHOP_INFO.name} · Gelatería & Restaurante
+                </p>
+                <a
+                  href={GOOGLE_MAPS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#ffb000] px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-[#1a1220] transition-transform hover:scale-105"
+                >
+                  Abrir en Google Maps <ArrowRight className="h-3.5 w-3.5" />
+                </a>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Gelatos & Carta */}
-      <MenuSection />
+      {/* SECTION 5: VIBRANT ROSA FOOTER (Chispa-exact with giant yellow wordmark) */}
+      <footer className="relative z-20 overflow-hidden bg-[#d81560] pt-20 text-[#f8efdd]">
+        <div className="mx-auto grid max-w-6xl gap-12 px-5 sm:px-10 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <h2 className="font-display text-6xl uppercase text-[#f8efdd] sm:text-7xl">
+              SIEMPRE
+            </h2>
+            <p className="font-script -mt-3 text-6xl text-[#ffb000] sm:text-7xl">
+              con antojo.
+            </p>
+            <p className="mt-4 max-w-md text-sm text-[#f8efdd]/90">
+              Pasa por {SHOP_INFO.name} de {SHOP_INFO.hoursWeekday} ({SHOP_INFO.closedDay})
+              o escríbenos directo por WhatsApp.
+            </p>
+          </div>
 
-      {/* Dónde Estamos */}
-      <DondeEstamosSection />
+          <div className="grid grid-cols-3 gap-6 lg:col-span-6">
+            <div>
+              <p className="font-mono-label text-[11px] text-[#ffb000]">SABORES</p>
+              <ul className="mt-3 space-y-2 text-sm font-semibold">
+                {CHISPA_FLAVORS.map((f) => (
+                  <li key={f.id}>
+                    <a
+                      href="#sabores"
+                      onClick={() => setActiveFlavor(f)}
+                      className="hover:underline"
+                    >
+                      {f.code}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-      {/* Síguenos en */}
-      <SiguenosSection />
+            <div>
+              <p className="font-mono-label text-[11px] text-[#ffb000]">GALINDO</p>
+              <ul className="mt-3 space-y-2 text-sm font-semibold">
+                <li><a href="#sabores" className="hover:underline">Sabores</a></li>
+                <li><a href="#carta" className="hover:underline">La Carta</a></li>
+                <li><a href="#historia" className="hover:underline">Horarios</a></li>
+              </ul>
+            </div>
 
-      {/* Footer */}
-      <footer className="bg-[#1B365D] py-10 px-4 text-center text-white">
-        <p className="font-display text-2xl font-bold tracking-wide">
-          {SHOP_INFO.name}
-        </p>
-        <p className="mt-2 text-xs uppercase tracking-[0.22em] text-[#B8C7DC]">
-          Gelatería Artesanal & Restaurante · {SHOP_INFO.hoursWeekday} ·{' '}
-          {SHOP_INFO.closedDay}
-        </p>
+            <div>
+              <p className="font-mono-label text-[11px] text-[#ffb000]">HOLA</p>
+              <ul className="mt-3 space-y-2 text-sm font-semibold">
+                <li>
+                  <a href={GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                    Google Maps
+                  </a>
+                </li>
+                <li>
+                  <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="hover:underline">
+                    Instagram
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={`https://wa.me/${SHOP_INFO.whatsappNumber}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:underline"
+                  >
+                    WhatsApp
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        {/* Monumental cropped yellow GALINDO wordmark at bottom (Chispa signature) */}
+        <div className="pointer-events-none mt-12 select-none overflow-hidden text-center leading-none">
+          <span className="font-display block translate-y-[18%] text-[22vw] leading-none text-[#ffb000]">
+            GALINDO
+          </span>
+        </div>
       </footer>
+
+      {/* Slide-out Cart Drawer (Chispa's "Hielera" drawer) */}
+      {drawerOpen && (
+        <div className="fixed inset-0 z-50 flex justify-end bg-[#1a1220]/70 backdrop-blur-sm">
+          <div className="flex h-full w-full max-w-md flex-col justify-between bg-[#f8efdd] p-6 text-[#1a1220] shadow-2xl">
+            <div>
+              <div className="flex items-center justify-between border-b-2 border-[#1a1220] pb-4">
+                <h3 className="font-display text-3xl uppercase">TU PEDIDO</h3>
+                <button
+                  onClick={() => setDrawerOpen(false)}
+                  className="font-mono-label inline-flex items-center gap-1 rounded-full border-2 border-[#1a1220] px-3 py-1 text-xs font-bold hover:bg-[#1a1220] hover:text-[#f8efdd]"
+                >
+                  CERRAR <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+
+              {cartEntries.length === 0 ? (
+                <p className="mt-10 text-center text-sm text-[#1a1220]/70">
+                  Tu pedido está vacío. Agrega un barquillo o plato de la carta.
+                </p>
+              ) : (
+                <div className="mt-5 max-h-[60vh] space-y-3 overflow-y-auto pr-1">
+                  {cartEntries.map(({ item, qty }) => (
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between rounded-xl border-2 border-[#1a1220] bg-[#ecdfc6]/50 p-3"
+                    >
+                      <div>
+                        <p className="font-bold text-[#1a1220]">{item.name}</p>
+                        <p className="text-xs font-bold text-[#d81560]">
+                          {formatCLP(item.price * qty)}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => removeFromCart(item.id)}
+                          className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1a1220] text-[#f8efdd]"
+                        >
+                          <Minus className="h-3.5 w-3.5" />
+                        </button>
+                        <span className="w-5 text-center text-xs font-extrabold">{qty}</span>
+                        <button
+                          onClick={() => addToCart(item)}
+                          className="flex h-7 w-7 items-center justify-center rounded-full bg-[#d81560] text-[#f8efdd]"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {cartEntries.length > 0 && (
+              <div className="border-t-2 border-[#1a1220] pt-4">
+                <div className="mb-4 flex items-baseline justify-between">
+                  <span className="font-mono-label text-xs font-bold">TOTAL ESTIMADO</span>
+                  <span className="font-display text-3xl text-[#1a1220]">
+                    {formatCLP(totalPrice)}
+                  </span>
+                </div>
+                <button
+                  onClick={sendWhatsAppOrder}
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] py-3.5 text-sm font-extrabold text-[#082112] transition-opacity hover:opacity-90"
+                >
+                  <MessageCircle className="h-5 w-5" />
+                  Enviar pedido por WhatsApp
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
