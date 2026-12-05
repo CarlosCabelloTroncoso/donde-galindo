@@ -33,8 +33,8 @@ export default function App() {
   const [scoopsCount, setScoopsCount] = useState<1 | 2 | 3>(2);
   const [cart, setCart] = useState<Record<string, { item: MenuItem; qty: number }>>({});
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [navVisible, setNavVisible] = useState(true);
+  const scrollProgressRef = useRef(0);
   const stageWrapperRef = useRef<HTMLDivElement>(null);
   const lastScrollYRef = useRef(0);
 
@@ -43,9 +43,9 @@ export default function App() {
       const currentY = window.scrollY;
       if (currentY < 40) {
         setNavVisible(true);
-      } else if (currentY > lastScrollYRef.current + 6) {
+      } else if (currentY > lastScrollYRef.current + 8) {
         setNavVisible(false);
-      } else if (currentY < lastScrollYRef.current - 6) {
+      } else if (currentY < lastScrollYRef.current - 8) {
         setNavVisible(true);
       }
       lastScrollYRef.current = currentY;
@@ -56,7 +56,8 @@ export default function App() {
       const total = el.offsetHeight - window.innerHeight;
       if (total <= 0) return;
       const scrolled = Math.min(Math.max(-rect.top, 0), total);
-      setScrollProgress(scrolled / total);
+      // Write directly to ref: ZERO React re-renders during scroll!
+      scrollProgressRef.current = scrolled / total;
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -187,7 +188,7 @@ export default function App() {
             <ChispaGelatoStage3D
               flavor={activeFlavor}
               scoopsCount={scoopsCount}
-              scrollProgress={scrollProgress}
+              scrollProgressRef={scrollProgressRef}
             />
           </div>
         </div>
