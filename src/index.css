@@ -1,33 +1,46 @@
 @import "tailwindcss";
 
-@layer base {
-  :root {
-    --font-serif: 'Playfair Display', Georgia, serif;
-    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
-  }
+:root {
+  --papel: #f8efdd;
+  --hueso: #ecdfc6;
+  --tinta: #1a1220;
+  --rosa: #d81560;
+  --grana: #a80c48;
+  --cempa: #ffb000;
+  --turq: #00b3aa;
+  --hoja: #1f9d57;
+  --naranja: #e2581c;
 
+  --f-display: 'Bowlby One', 'Arial Black', Impact, sans-serif;
+  --f-script: 'Yellowtail', 'Brush Script MT', cursive;
+  --f-body: 'Familjen Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  --f-mono: 'DM Mono', ui-monospace, Menlo, monospace;
+
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+  --back: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@layer base {
   html {
     scroll-behavior: smooth;
-    font-family: var(--font-sans);
-    background-color: #ffffff;
-    color: #1B365D;
-  }
-
-  h1, h2, h3, .font-display {
-    font-family: var(--font-serif);
+    font-family: var(--f-body);
+    background-color: var(--rosa);
+    color: var(--papel);
   }
 }
 
-::-webkit-scrollbar {
-  width: 8px;
+.font-display {
+  font-family: var(--f-display);
+  letter-spacing: -0.015em;
+  line-height: 0.88;
 }
-::-webkit-scrollbar-track {
-  background: #F4F6F9;
+
+.font-script {
+  font-family: var(--f-script);
 }
-::-webkit-scrollbar-thumb {
-  background: #B8C5D6;
-  border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #1B365D;
+
+.font-mono-label {
+  font-family: var(--f-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
