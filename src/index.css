@@ -9,8 +9,8 @@
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
-    background-color: #0e0b09;
-    color: #f5ede1;
+    background-color: #FAF6F0;
+    color: #2C221E;
   }
 
   h1, h2, h3, .font-display {
@@ -18,17 +18,16 @@
   }
 }
 
-/* Custom subtle scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #0e0b09;
+  background: #FAF6F0;
 }
 ::-webkit-scrollbar-thumb {
-  background: #3a2d21;
+  background: #D8C7B4;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #d4a353;
+  background: #B58952;
 }
