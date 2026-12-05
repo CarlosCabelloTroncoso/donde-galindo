@@ -1,15 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  Clock,
-  MapPin,
-  ArrowDown,
-} from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import {
   FLAVOR_PRESETS,
   GelatoScene3D,
   type FlavorPreset,
 } from './components/GelatoScene3D';
 import { MenuSection } from './components/MenuSection';
+import { DondeEstamosSection } from './components/DondeEstamosSection';
+import { SiguenosSection } from './components/SiguenosSection';
 import { SHOP_INFO } from './data/menu';
 
 const SCROLL_STAGES = [
@@ -18,14 +16,14 @@ const SCROLL_STAGES = [
     label: 'Barquillo Simple',
     price: '$1.500',
     description:
-      'Una bola artesanal servida en crujiente Barquillo San Francisco recién horneado.',
+      'Una bola artesanal servida en crujiente Barquillo San Francisco de la mejor calidad.',
   },
   {
     step: '02',
     label: 'Barquillo Doble',
     price: '$2.000',
     description:
-      'Dos sabores a elección con el equilibrio perfecto entre fruta fresca y crema.',
+      'Dos sabores a elección con el equilibrio perfecto entre fruta fresca y cremosidad.',
   },
   {
     step: '03',
@@ -66,84 +64,77 @@ export default function App() {
   const activeStage = SCROLL_STAGES[activeStageIndex];
 
   return (
-    <div className="min-h-screen bg-[#FAF6F0] text-[#2C221E]">
-      {/* Boutique Navbar (Marietta-inspired luminous header) */}
-      <header className="fixed top-0 left-0 right-0 z-40 border-b border-[#E6DACB] bg-[#FAF6F0]/90 backdrop-blur-md">
+    <div className="min-h-screen bg-white text-[#1B365D]">
+      {/* Clean Mediterranean Navbar (Il Maestrale style) */}
+      <header className="fixed top-0 left-0 right-0 z-40 border-b border-[#E5EBF2] bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
           <a href="#inicio" className="flex flex-col">
-            <span className="font-display text-2xl font-semibold tracking-[0.14em] text-[#2C221E]">
-              DONDE GALINDO
+            <span className="font-display text-2xl font-bold tracking-wide text-[#1B365D]">
+              Donde Galindo
             </span>
-            <span className="text-[9px] font-semibold uppercase tracking-[0.34em] text-[#6E7F6B]">
+            <span className="text-[10px] font-bold uppercase tracking-[0.28em] text-[#C88A3B]">
               Gelatería & Restaurante
             </span>
           </a>
 
-          <nav className="hidden items-center gap-7 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#6F6259] md:flex">
-            <a href="#historia" className="transition-colors hover:text-[#2C221E]">
+          <nav className="hidden items-center gap-7 text-xs font-bold uppercase tracking-[0.16em] text-[#5A6B82] md:flex">
+            <a href="#inicio" className="transition-colors hover:text-[#1B365D]">
+              Inicio
+            </a>
+            <a href="#historia" className="transition-colors hover:text-[#1B365D]">
               Historia
             </a>
-            <a href="#gelateria" className="transition-colors hover:text-[#2C221E]">
-              Heladería 3D
+            <a href="#carta" className="transition-colors hover:text-[#1B365D]">
+              Gelatos & Carta
             </a>
-            <a href="#carta" className="transition-colors hover:text-[#2C221E]">
-              La Carta
+            <a
+              href="#donde-estamos"
+              className="transition-colors hover:text-[#1B365D]"
+            >
+              Dónde Estamos
             </a>
-            <a href="#contacto" className="transition-colors hover:text-[#2C221E]">
-              Contacto
+            <a href="#siguenos" className="transition-colors hover:text-[#1B365D]">
+              Síguenos
             </a>
           </nav>
-
-          <a
-            href="#carta"
-            className="rounded-full bg-[#2C221E] px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#FAF6F0] transition-colors hover:bg-[#B58952]"
-          >
-            Ver Carta
-          </a>
         </div>
       </header>
 
-      {/* Hero + Scroll-driven 3D Gelato in Boutique Arch */}
+      {/* Inicio: Hero + Scroll-driven 3D Gelato */}
       <section
         id="inicio"
         ref={scrollContainerRef}
-        className="relative h-[280vh]"
+        className="relative h-[280vh] bg-gradient-to-b from-[#F5F8FB] via-white to-white"
       >
-        <div
-          id="gelateria"
-          className="sticky top-0 flex h-screen w-full flex-col justify-between overflow-hidden pt-24 pb-6"
-        >
-          {/* Soft botanical/cream radial glow */}
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_68%_48%,rgba(216,162,158,0.18),transparent_55%)]" />
-
+        <div className="sticky top-0 flex h-screen w-full flex-col justify-between overflow-hidden pt-24 pb-6">
           <div className="relative mx-auto grid h-full w-full max-w-6xl grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-            {/* Left Boutique Copy */}
+            {/* Left Copy */}
             <div className="z-10 flex flex-col justify-center lg:col-span-6">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.34em] text-[#6E7F6B]">
+              <p className="text-xs font-bold uppercase tracking-[0.28em] text-[#C88A3B]">
                 Gelatería Artesanal · {SHOP_INFO.coneBrand}
               </p>
 
-              <h1 className="mt-3 font-display text-5xl font-medium leading-[1.02] text-[#2C221E] sm:text-6xl lg:text-7xl">
+              <h1 className="mt-3 font-display text-5xl font-semibold leading-[1.05] text-[#1B365D] sm:text-6xl lg:text-7xl">
                 {activeStage.label}
               </h1>
 
               <div className="mt-3 flex items-baseline gap-4">
-                <span className="font-display text-4xl font-semibold italic text-[#B58952] sm:text-5xl">
+                <span className="font-display text-4xl font-bold text-[#C88A3B] sm:text-5xl">
                   {activeStage.price}
                 </span>
-                <span className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#8C7B6E]">
+                <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7D8DA3]">
                   Paso {activeStage.step} / 03
                 </span>
               </div>
 
-              <p className="mt-4 max-w-md text-sm leading-relaxed text-[#6F6259]">
+              <p className="mt-4 max-w-md text-sm leading-relaxed text-[#5A6B82]">
                 {activeStage.description}
               </p>
 
               {/* Flavor Selector */}
               <div className="mt-6">
-                <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.26em] text-[#8C7B6E]">
-                  Combina sabores en 3D
+                <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#7D8DA3]">
+                  Prueba combinaciones en 3D
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {FLAVOR_PRESETS.map((preset) => {
@@ -152,10 +143,10 @@ export default function App() {
                       <button
                         key={preset.id}
                         onClick={() => setActiveFlavor(preset)}
-                        className={`flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs transition-all ${
+                        className={`flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all ${
                           selected
-                            ? 'border-[#2C221E] bg-[#2C221E] text-[#FAF6F0]'
-                            : 'border-[#DFD2C2] bg-white/80 text-[#6F6259] hover:border-[#B58952]'
+                            ? 'border-[#1B365D] bg-[#1B365D] text-white'
+                            : 'border-[#DCE4EE] bg-white text-[#5A6B82] hover:border-[#1B365D]'
                         }`}
                       >
                         <span className="flex -space-x-1">
@@ -174,26 +165,26 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Scroll progress dots */}
+              {/* Scroll indicator */}
               <div className="mt-7 flex items-center gap-2.5">
                 {SCROLL_STAGES.map((stage, idx) => (
                   <div
                     key={stage.step}
                     className={`h-1.5 rounded-full transition-all duration-300 ${
                       idx === activeStageIndex
-                        ? 'w-10 bg-[#B58952]'
+                        ? 'w-10 bg-[#1B365D]'
                         : idx < activeStageIndex
-                        ? 'w-4 bg-[#B58952]/50'
-                        : 'w-4 bg-[#E2D6C8]'
+                        ? 'w-4 bg-[#1B365D]/40'
+                        : 'w-4 bg-[#DCE4EE]'
                     }`}
                   />
                 ))}
               </div>
             </div>
 
-            {/* Right Arched Boutique Frame with 3D Cone */}
+            {/* Right 3D Canvas */}
             <div className="relative flex h-[44vh] items-center justify-center lg:col-span-6 lg:h-[74vh]">
-              <div className="relative h-full w-full max-w-md rounded-t-[14rem] rounded-b-[2rem] border border-[#E2D4C3] bg-gradient-to-b from-[#F4ECE1] via-[#FAF6F0] to-[#F1E6D8] shadow-inner">
+              <div className="relative h-full w-full max-w-md rounded-3xl border border-[#E5EBF2] bg-gradient-to-b from-[#F0F5FA] to-white shadow-sm">
                 <GelatoScene3D
                   scrollProgress={scrollProgress}
                   flavorPreset={activeFlavor}
@@ -202,111 +193,69 @@ export default function App() {
             </div>
           </div>
 
-          <div className="pointer-events-none flex items-center justify-center gap-2 text-[11px] uppercase tracking-[0.26em] text-[#8C7B6E]">
-            <ArrowDown className="h-3.5 w-3.5 animate-bounce text-[#B58952]" />
+          <div className="pointer-events-none flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-[#7D8DA3]">
+            <ArrowDown className="h-3.5 w-3.5 animate-bounce text-[#C88A3B]" />
             <span>Desliza para ver Simple · Doble · Triple</span>
           </div>
         </div>
       </section>
 
-      {/* Nuestra Historia (Marietta-style boutique storytelling) */}
+      {/* Historia */}
       <section
         id="historia"
-        className="border-t border-[#E6DACB] bg-[#F3ECE2] py-24 px-4 sm:px-6 lg:px-8"
-      >
-        <div className="mx-auto max-w-5xl">
-          <div className="grid gap-12 md:grid-cols-2 md:items-center">
-            <div className="rounded-t-[10rem] rounded-b-3xl border border-[#DFD2C2] bg-[#FAF6F0] p-10 text-center">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#6E7F6B]">
-                Tradición & Calidad
-              </p>
-              <p className="mt-4 font-display text-4xl italic leading-snug text-[#2C221E]">
-                “El sabor de lo artesanal, servido con cariño en cada barquillo y en
-                cada plato.”
-              </p>
-              <div className="mx-auto my-6 h-px w-16 bg-[#B58952]" />
-              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#B58952]">
-                {SHOP_INFO.coneBrand} · Simple $1.500 · Doble $2.000 · Triple $3.500
-              </p>
-            </div>
-
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.34em] text-[#6E7F6B]">
-                Quiénes Somos
-              </p>
-              <h2 className="mt-3 font-display text-5xl font-medium italic text-[#2C221E]">
-                Bienvenidos a Donde Galindo
-              </h2>
-              <p className="mt-5 text-sm leading-relaxed text-[#6F6259]">
-                En <strong>Donde Galindo</strong> combinamos lo mejor de una gelatería
-                artesanal —siempre en crujientes <strong>{SHOP_INFO.coneBrand}</strong>—
-                con el sabor generoso de la cocina chilena: empanadas, sándwiches,
-                chorrillanas, ceviches y jugos naturales.
-              </p>
-              <p className="mt-4 text-sm leading-relaxed text-[#6F6259]">
-                Un espacio cálido y familiar pensado para disfrutar una tarde de
-                helados o compartir una buena mesa sin apuro.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Interactive Boutique Menu */}
-      <MenuSection />
-
-      {/* Contacto & Horarios */}
-      <section
-        id="contacto"
-        className="border-t border-[#E6DACB] bg-[#FAF6F0] py-24 px-4 sm:px-6 lg:px-8"
+        className="border-t border-[#E5EBF2] bg-[#F5F8FB] py-24 px-4 sm:px-6 lg:px-8"
       >
         <div className="mx-auto max-w-4xl text-center">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.34em] text-[#6E7F6B]">
-            Visítanos
+          <p className="text-xs font-bold uppercase tracking-[0.28em] text-[#C88A3B]">
+            Nuestra Historia
           </p>
-          <h2 className="mt-2 font-display text-5xl font-medium italic text-[#2C221E]">
-            Horarios & Contacto
+          <h2 className="mt-2 font-display text-4xl font-semibold text-[#1B365D] sm:text-5xl">
+            Tradición artesanal en cada barquillo
           </h2>
-
-          <div className="mt-10 grid gap-6 sm:grid-cols-2">
-            <div className="rounded-3xl border border-[#E6DACB] bg-white p-8">
-              <Clock className="mx-auto h-6 w-6 text-[#B58952]" />
-              <p className="mt-3 text-xs font-semibold uppercase tracking-[0.22em] text-[#6E7F6B]">
-                Horario de Atención
-              </p>
-              <p className="mt-2 font-display text-3xl font-semibold text-[#2C221E]">
-                {SHOP_INFO.hoursWeekday}
-              </p>
-              <p className="mt-2 text-xs text-[#7A6D63]">
-                Lunes, Miércoles a Domingo ·{' '}
-                <span className="font-semibold text-[#A64B4B]">
-                  {SHOP_INFO.closedDay}
-                </span>
+          <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[#5A6B82]">
+            En <strong>{SHOP_INFO.name}</strong> combinamos la pasión por la gelatería
+            artesanal —siempre servida en crujientes{' '}
+            <strong>{SHOP_INFO.coneBrand}</strong>— con el sabor generoso de nuestra
+            cocina chilena preparada al momento.
+          </p>
+          <div className="mt-10 grid gap-4 sm:grid-cols-3">
+            <div className="rounded-2xl border border-[#DCE4EE] bg-white p-6">
+              <p className="font-display text-3xl font-bold text-[#C88A3B]">$1.500</p>
+              <p className="mt-1 text-xs font-bold uppercase tracking-[0.18em] text-[#1B365D]">
+                Barquillo Simple
               </p>
             </div>
-
-            <div className="rounded-3xl border border-[#E6DACB] bg-white p-8">
-              <MapPin className="mx-auto h-6 w-6 text-[#B58952]" />
-              <p className="mt-3 text-xs font-semibold uppercase tracking-[0.22em] text-[#6E7F6B]">
-                Nuestro Local
+            <div className="rounded-2xl border border-[#DCE4EE] bg-white p-6">
+              <p className="font-display text-3xl font-bold text-[#C88A3B]">$2.000</p>
+              <p className="mt-1 text-xs font-bold uppercase tracking-[0.18em] text-[#1B365D]">
+                Barquillo Doble
               </p>
-              <p className="mt-2 font-display text-3xl font-semibold text-[#2C221E]">
-                {SHOP_INFO.name}
-              </p>
-              <p className="mt-2 text-xs text-[#7A6D63]">
-                Gelatería Artesanal ({SHOP_INFO.coneBrand}) & Restaurante
+            </div>
+            <div className="rounded-2xl border border-[#DCE4EE] bg-white p-6">
+              <p className="font-display text-3xl font-bold text-[#C88A3B]">$3.500</p>
+              <p className="mt-1 text-xs font-bold uppercase tracking-[0.18em] text-[#1B365D]">
+                Barquillo Triple
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Boutique Footer */}
-      <footer className="border-t border-[#E6DACB] bg-[#2C221E] py-10 px-4 text-center text-[#FAF6F0]">
-        <p className="font-display text-2xl font-semibold tracking-[0.16em]">
-          DONDE GALINDO
+      {/* Gelatos & Carta */}
+      <MenuSection />
+
+      {/* Dónde Estamos */}
+      <DondeEstamosSection />
+
+      {/* Síguenos en */}
+      <SiguenosSection />
+
+      {/* Footer */}
+      <footer className="bg-[#1B365D] py-10 px-4 text-center text-white">
+        <p className="font-display text-2xl font-bold tracking-wide">
+          {SHOP_INFO.name}
         </p>
-        <p className="mt-2 text-[11px] uppercase tracking-[0.24em] text-[#C8B7A6]">
+        <p className="mt-2 text-xs uppercase tracking-[0.22em] text-[#B8C7DC]">
           Gelatería Artesanal & Restaurante · {SHOP_INFO.hoursWeekday} ·{' '}
           {SHOP_INFO.closedDay}
         </p>
