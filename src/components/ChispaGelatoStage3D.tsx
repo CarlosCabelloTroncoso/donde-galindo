@@ -1,6 +1,6 @@
-import { useMemo, useRef, type MutableRefObject } from 'react';
+import { Suspense, useEffect, useMemo, useRef, type MutableRefObject } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { ContactShadows, Float } from '@react-three/drei';
+import { Center, ContactShadows, Environment, Float, Lightformer, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 
 export interface ChispaFlavor {
@@ -14,8 +14,7 @@ export interface ChispaFlavor {
   stageColor: string;
   archColor: string;
   accentColor: string;
-  scoops: [string, string, string];
-  sauce: string;
+  tintColor: string;
   ratings: {
     dulce: number;
     cremoso: number;
@@ -26,112 +25,132 @@ export interface ChispaFlavor {
 
 export const CHISPA_FLAVORS: ChispaFlavor[] = [
   {
-    id: 'frambuesa',
+    id: 'chocolate-vainilla',
     number: 'N° 01',
-    code: 'LA FRAMBUESA',
-    name: 'FRAMBUESA & CREMA',
-    subtitle: 'Ácida, cremosa y del color de una muy buena decisión.',
-    description: 'Gelato artesanal en Barquillo San Francisco recién horneado.',
+    code: 'CHOCOLATE & VAINILLA',
+    name: 'CHOCOLATE & VAINILLA',
+    subtitle: 'El remolino clásico más cremoso en Barquillo San Francisco.',
+    description: 'Cacao intenso y vainilla natural en un equilibrio perfecto.',
     bg: '#d81560',
     stageColor: '#f28cb1',
     archColor: '#b80e50',
     accentColor: '#ffb000',
-    scoops: ['#f8efdd', '#e04274', '#a80c48'],
-    sauce: '#7d0632',
-    ratings: { dulce: 3, cremoso: 4, frutal: 5, crujiente: 5 },
+    tintColor: '#ffffff',
+    ratings: { dulce: 4, cremoso: 5, frutal: 1, crujiente: 5 },
   },
   {
-    id: 'lucuma',
+    id: 'cookies-cream',
     number: 'N° 02',
-    code: 'LA LÚCUMA',
-    name: 'LÚCUMA MANJAR',
-    subtitle: 'El clásico chileno que nunca falla, en versión artesanal.',
-    description: 'Cremosidad intensa con barquillo San Francisco crujiente.',
-    bg: '#e2581c',
-    stageColor: '#f5a578',
-    archColor: '#ba4210',
+    code: 'COOKIES & CREAM',
+    name: 'COOKIES & CREAM',
+    subtitle: 'Crema helada con trozos crocantes de galleta de cacao.',
+    description: 'El favorito de quienes buscan textura y cremosidad.',
+    bg: '#2b2440',
+    stageColor: '#8d82b8',
+    archColor: '#1d1730',
     accentColor: '#ffb000',
-    scoops: ['#f5c156', '#c97834', '#f8efdd'],
-    sauce: '#783c10',
-    ratings: { dulce: 5, cremoso: 5, frutal: 3, crujiente: 5 },
+    tintColor: '#e8e4f0',
+    ratings: { dulce: 5, cremoso: 5, frutal: 1, crujiente: 5 },
   },
   {
     id: 'pistacho',
     number: 'N° 03',
-    code: 'EL PISTACHO',
-    name: 'PISTACHO & VAINILLA',
+    code: 'PISTACHO',
+    name: 'PISTACHO ARTESANAL',
     subtitle: 'Tostado suave, fresco y con carácter de gelatería real.',
-    description: 'Pistacho seleccionado sobre barquillo artesanal.',
-    bg: '#00968f',
-    stageColor: '#7ad4ce',
-    archColor: '#00756f',
-    accentColor: '#ffb000',
-    scoops: ['#95c476', '#f8efdd', '#6c9c50'],
-    sauce: '#3c5e28',
-    ratings: { dulce: 3, cremoso: 5, frutal: 2, crujiente: 5 },
-  },
-  {
-    id: 'chocolate',
-    number: 'N° 04',
-    code: 'EL CACAO',
-    name: 'CHOCOLATE BELGA',
-    subtitle: 'Profundo, intenso y absolutamente irresistible.',
-    description: 'Cacao puro en Barquillo San Francisco.',
+    description: 'Pistacho seleccionado sobre Barquillo San Francisco.',
     bg: '#1f9d57',
     stageColor: '#7bd9a2',
     archColor: '#137840',
     accentColor: '#ffb000',
-    scoops: ['#5c321d', '#3d1e0f', '#c97834'],
-    sauce: '#241007',
+    tintColor: '#cce8c2',
+    ratings: { dulce: 3, cremoso: 5, frutal: 2, crujiente: 5 },
+  },
+  {
+    id: 'vainilla',
+    number: 'N° 04',
+    code: 'VAINILLA',
+    name: 'VAINILLA CREMOSA',
+    subtitle: 'Suave, aromática y clásica como tiene que ser.',
+    description: 'Vainilla artesanal servida en barquillo crujiente.',
+    bg: '#e2581c',
+    stageColor: '#f5a578',
+    archColor: '#ba4210',
+    accentColor: '#ffb000',
+    tintColor: '#fff5dc',
     ratings: { dulce: 4, cremoso: 5, frutal: 1, crujiente: 5 },
+  },
+  {
+    id: 'frambuesa',
+    number: 'N° 05',
+    code: 'FRAMBUESA',
+    name: 'FRAMBUESA & CREMA',
+    subtitle: 'Ácida, fresca y del color de una muy buena decisión.',
+    description: 'Frambuesa natural con crema helada artesanal.',
+    bg: '#00968f',
+    stageColor: '#7ad4ce',
+    archColor: '#00756f',
+    accentColor: '#ffb000',
+    tintColor: '#ffd4df',
+    ratings: { dulce: 3, cremoso: 4, frutal: 5, crujiente: 5 },
   },
 ];
 
-function createWaffleTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 256;
-  const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = '#cf8d46';
-  ctx.fillRect(0, 0, 256, 256);
-  ctx.strokeStyle = '#7d4719';
-  ctx.lineWidth = 4;
-  const step = 20;
-  for (let i = -256; i < 512; i += step) {
-    ctx.beginPath();
-    ctx.moveTo(i, 0);
-    ctx.lineTo(i + 256, 256);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(i, 256);
-    ctx.lineTo(i + 256, 0);
-    ctx.stroke();
-  }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.wrapS = THREE.RepeatWrapping;
-  texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(3, 3);
-  return texture;
+function RealisticHeladoGLB({
+  flavor,
+  scoopsCount,
+}: {
+  flavor: ChispaFlavor;
+  scoopsCount: 1 | 2 | 3;
+}) {
+  const { scene } = useGLTF('/models/helado.glb');
+
+  // Clone once so we can safely adjust materials & normalize scale
+  const { clonedScene, normalizedScale } = useMemo(() => {
+    const clone = scene.clone(true);
+    const box = new THREE.Box3().setFromObject(clone);
+    const size = new THREE.Vector3();
+    box.getSize(size);
+    const maxDim = Math.max(size.x, size.y, size.z) || 1;
+    // Normalize height to ~3.2 units so it sits heroically on the pedestal
+    const scale = 3.2 / maxDim;
+    return { clonedScene: clone, normalizedScale: scale };
+  }, [scene]);
+
+  // Apply subtle realistic tint to ice-cream meshes while preserving waffle cone texture
+  useEffect(() => {
+    const tint = new THREE.Color(flavor.tintColor);
+    clonedScene.traverse((obj) => {
+      if ((obj as THREE.Mesh).isMesh) {
+        const mesh = obj as THREE.Mesh;
+        const name = (mesh.name || '').toLowerCase();
+        const isCone = name.includes('cone') || name.includes('waffle') || name.includes('barquillo');
+        if (mesh.material && !Array.isArray(mesh.material)) {
+          const mat = mesh.material as THREE.MeshStandardMaterial;
+          if (!isCone && mat.color) {
+            mat.color.copy(tint);
+            mat.roughness = Math.min(mat.roughness ?? 0.4, 0.35);
+            mat.needsUpdate = true;
+          }
+        }
+      }
+    });
+  }, [clonedScene, flavor.tintColor]);
+
+  // Slight heroic scale boost for Simple -> Doble -> Triple
+  const sizeMultiplier = scoopsCount === 1 ? 0.92 : scoopsCount === 2 ? 1.0 : 1.08;
+
+  return (
+    <Center>
+      <primitive
+        object={clonedScene}
+        scale={normalizedScale * sizeMultiplier}
+      />
+    </Center>
+  );
 }
 
-// Lightweight sculpted scoop (detail=3 -> 16x fewer triangles than detail=5)
-function createSculptedScoop(seed: number): THREE.BufferGeometry {
-  const geo = new THREE.IcosahedronGeometry(0.56, 3);
-  const pos = geo.attributes.position;
-  const v = new THREE.Vector3();
-  for (let i = 0; i < pos.count; i++) {
-    v.fromBufferAttribute(pos, i);
-    const angle = Math.atan2(v.z, v.x);
-    const yNorm = v.y / 0.56;
-    const n1 = Math.sin(v.x * 6 + seed) * Math.cos(v.y * 5 - seed) * Math.sin(v.z * 6);
-    const skirt = yNorm < -0.25 ? Math.sin(angle * 9 + seed) * 0.06 * Math.abs(yNorm + 0.25) : 0;
-    v.multiplyScalar(1 + n1 * 0.05 + skirt);
-    if (v.y < -0.32) v.y = -0.32 + (v.y + 0.32) * 0.4;
-    pos.setXYZ(i, v.x, v.y, v.z);
-  }
-  geo.computeVertexNormals();
-  return geo;
-}
+useGLTF.preload('/models/helado.glb');
 
 function ScrollChoreographedStage({
   flavor,
@@ -148,11 +167,6 @@ function ScrollChoreographedStage({
   const marble1Ref = useRef<THREE.Mesh>(null);
   const marble2Ref = useRef<THREE.Mesh>(null);
 
-  const waffleTexture = useMemo(() => createWaffleTexture(), []);
-  const scoopGeo1 = useMemo(() => createSculptedScoop(1.2), []);
-  const scoopGeo2 = useMemo(() => createSculptedScoop(3.8), []);
-  const scoopGeo3 = useMemo(() => createSculptedScoop(6.4), []);
-
   useFrame((state, delta) => {
     const t = state.clock.getElapsedTime();
     const p = THREE.MathUtils.clamp(scrollProgressRef.current, 0, 1);
@@ -166,13 +180,13 @@ function ScrollChoreographedStage({
     state.camera.position.x = THREE.MathUtils.lerp(state.camera.position.x, camX, damp);
     state.camera.position.y = THREE.MathUtils.lerp(state.camera.position.y, camY, damp);
     state.camera.position.z = THREE.MathUtils.lerp(state.camera.position.z, camZ, damp);
-    state.camera.lookAt(0, THREE.MathUtils.lerp(0.1, 0.45, p), 0);
+    state.camera.lookAt(0, THREE.MathUtils.lerp(0.15, 0.45, p), 0);
 
-    // 2. Hero cone 360° scroll rotation + playful tilt
+    // 2. Hero GLB cone 360° scroll rotation + playful tilt
     if (coneGroupRef.current) {
       const targetRotY = p * Math.PI * 4 + t * 0.35;
-      const targetRotZ = Math.sin(p * Math.PI * 2) * 0.22;
-      const targetPosY = -0.15 + Math.sin(p * Math.PI) * 0.35;
+      const targetRotZ = Math.sin(p * Math.PI * 2) * 0.18;
+      const targetPosY = 0.25 + Math.sin(p * Math.PI) * 0.32;
       coneGroupRef.current.rotation.y = THREE.MathUtils.lerp(
         coneGroupRef.current.rotation.y,
         targetRotY,
@@ -279,44 +293,12 @@ function ScrollChoreographedStage({
         <meshStandardMaterial color="#f8efdd" roughness={0.2} />
       </mesh>
 
-      {/* Hero 3D Barquillo San Francisco Gelato Cone */}
-      <Float speed={1.5} rotationIntensity={0.05} floatIntensity={0.14}>
-        <group ref={coneGroupRef} position={[0, -0.15, 0]}>
-          <mesh position={[0, -0.55, 0]} rotation={[Math.PI, 0, 0]}>
-            <coneGeometry args={[0.56, 1.95, 28]} />
-            <meshStandardMaterial
-              map={waffleTexture}
-              bumpMap={waffleTexture}
-              bumpScale={0.03}
-              roughness={0.68}
-            />
-          </mesh>
-          <mesh position={[0, 0.4, 0]} rotation={[Math.PI / 2, 0, 0]}>
-            <torusGeometry args={[0.54, 0.055, 12, 28]} />
-            <meshStandardMaterial color="#b57433" roughness={0.7} />
-          </mesh>
-
-          <mesh geometry={scoopGeo1} position={[0, 0.72, 0]}>
-            <meshStandardMaterial color={flavor.scoops[0]} roughness={0.35} metalness={0.04} />
-          </mesh>
-
-          {scoopsCount >= 2 && (
-            <mesh geometry={scoopGeo2} position={[0, 1.38, 0]} scale={0.94}>
-              <meshStandardMaterial color={flavor.scoops[1]} roughness={0.35} metalness={0.04} />
-            </mesh>
-          )}
-
-          {scoopsCount >= 3 && (
-            <group>
-              <mesh geometry={scoopGeo3} position={[0, 1.98, 0]} scale={0.86}>
-                <meshStandardMaterial color={flavor.scoops[2]} roughness={0.35} metalness={0.04} />
-              </mesh>
-              <mesh position={[0.32, 2.38, 0.06]} rotation={[0.18, 0.2, -0.46]}>
-                <cylinderGeometry args={[0.06, 0.06, 0.92, 12]} />
-                <meshStandardMaterial map={waffleTexture} color="#e3b56f" roughness={0.55} />
-              </mesh>
-            </group>
-          )}
+      {/* Realistic GLB Ice Cream Cone */}
+      <Float speed={1.4} rotationIntensity={0.05} floatIntensity={0.14}>
+        <group ref={coneGroupRef} position={[0, 0.25, 0]}>
+          <Suspense fallback={null}>
+            <RealisticHeladoGLB flavor={flavor} scoopsCount={scoopsCount} />
+          </Suspense>
         </group>
       </Float>
     </group>
@@ -337,22 +319,36 @@ export function ChispaGelatoStage3D({
       <Canvas
         dpr={[1, 1.5]}
         camera={{ position: [0, 0.65, 6.4], fov: 36 }}
-        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+        gl={{
+          antialias: true,
+          alpha: true,
+          powerPreference: 'high-performance',
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.12,
+        }}
       >
-        <hemisphereLight args={['#fff6eb', '#4a1d31', 1.1]} />
-        <directionalLight position={[4, 7, 6]} intensity={1.55} color="#fff1d6" />
-        <pointLight position={[-4, 3, 2]} intensity={0.75} color="#ffb000" />
+        <hemisphereLight args={['#fff8ee', '#4a1d31', 1.1]} />
+        <directionalLight position={[4, 7, 6]} intensity={1.7} color="#fff2d8" />
+        <pointLight position={[-4, 3, 2]} intensity={0.85} color="#ffb000" />
+
+        {/* Lightweight local studio reflections (zero external HDRI download!) */}
+        <Environment resolution={128} frames={1}>
+          <Lightformer form="ring" intensity={1.6} position={[0, 5, 2]} scale={6} color="#fff6e5" />
+          <Lightformer form="rect" intensity={1.2} position={[-5, 2, 3]} scale={[4, 4, 1]} color="#ffd79a" />
+          <Lightformer form="rect" intensity={1.0} position={[5, 1, 2]} scale={[4, 4, 1]} color="#ffffff" />
+        </Environment>
+
         <ScrollChoreographedStage
           flavor={flavor}
           scoopsCount={scoopsCount}
           scrollProgressRef={scrollProgressRef}
         />
-        {/* frames={1} bakes the shadow once instead of 60 times/sec! */}
+
         <ContactShadows
           frames={1}
           resolution={256}
           position={[0, -2.18, 0]}
-          opacity={0.32}
+          opacity={0.34}
           scale={11}
           blur={2}
           far={4}
