@@ -34,10 +34,22 @@ export default function App() {
   const [cart, setCart] = useState<Record<string, { item: MenuItem; qty: number }>>({});
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [navVisible, setNavVisible] = useState(true);
   const stageWrapperRef = useRef<HTMLDivElement>(null);
+  const lastScrollYRef = useRef(0);
 
   useEffect(() => {
     const onScroll = () => {
+      const currentY = window.scrollY;
+      if (currentY < 40) {
+        setNavVisible(true);
+      } else if (currentY > lastScrollYRef.current + 6) {
+        setNavVisible(false);
+      } else if (currentY < lastScrollYRef.current - 6) {
+        setNavVisible(true);
+      }
+      lastScrollYRef.current = currentY;
+
       const el = stageWrapperRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
@@ -116,8 +128,14 @@ export default function App() {
       className="min-h-screen transition-colors duration-700"
       style={{ backgroundColor: activeFlavor.bg }}
     >
-      {/* Chispa-exact Fixed Top Navbar */}
-      <header className="fixed top-0 left-0 right-0 z-40 px-5 py-4 sm:px-10">
+      {/* Chispa-exact Fixed Top Navbar (hides smoothly on scroll down) */}
+      <header
+        className={`fixed top-0 left-0 right-0 z-40 px-5 py-4 transition-all duration-300 ease-out sm:px-10 ${
+          navVisible
+            ? 'translate-y-0 opacity-100'
+            : '-translate-y-full pointer-events-none opacity-0'
+        }`}
+      >
         <div className="mx-auto flex max-w-[1440px] items-center justify-between">
           {/* Left Starburst + GALINDO Wordmark */}
           <a href="#top" className="flex items-center gap-2.5 text-[#f8efdd]">
