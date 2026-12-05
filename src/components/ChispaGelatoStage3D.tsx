@@ -1,6 +1,6 @@
 import { useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { ContactShadows, Environment, Float, OrbitControls } from '@react-three/drei';
+import { ContactShadows, Environment, Float } from '@react-three/drei';
 import * as THREE from 'three';
 
 export interface ChispaFlavor {
@@ -132,44 +132,121 @@ function createSculptedScoop(seed: number): THREE.BufferGeometry {
   return geo;
 }
 
-function StageAndGelato({
+function ScrollChoreographedStage({
   flavor,
   scoopsCount,
+  scrollProgress,
 }: {
   flavor: ChispaFlavor;
   scoopsCount: 1 | 2 | 3;
+  scrollProgress: number;
 }) {
+  const worldRef = useRef<THREE.Group>(null);
   const coneGroupRef = useRef<THREE.Group>(null);
+  const archRef = useRef<THREE.Group>(null);
+  const blocksRef = useRef<THREE.Group>(null);
+  const marble1Ref = useRef<THREE.Mesh>(null);
+  const marble2Ref = useRef<THREE.Mesh>(null);
+
   const waffleTexture = useMemo(() => createWaffleTexture(), []);
   const scoopGeo1 = useMemo(() => createSculptedScoop(1.2), []);
   const scoopGeo2 = useMemo(() => createSculptedScoop(3.8), []);
   const scoopGeo3 = useMemo(() => createSculptedScoop(6.4), []);
 
-  useFrame((state) => {
-    if (!coneGroupRef.current) return;
-    coneGroupRef.current.rotation.y = state.clock.getElapsedTime() * 0.35;
+  useFrame((state, delta) => {
+    const t = state.clock.getElapsedTime();
+    const p = THREE.MathUtils.clamp(scrollProgress, 0, 1);
+    const damp = Math.min(1, delta * 6);
+
+    // 1. Camera scroll choreography (zooms in & orbits smoothly like Chispa)
+    const camX = Math.sin(p * Math.PI * 1.4) * 1.15 + state.pointer.x * 0.45;
+    const camY = THREE.MathUtils.lerp(0.65, 1.05, p) + state.pointer.y * 0.25;
+    const camZ = THREE.MathUtils.lerp(6.4, 4.9, Math.sin(p * Math.PI));
+
+    state.camera.position.x = THREE.MathUtils.lerp(state.camera.position.x, camX, damp);
+    state.camera.position.y = THREE.MathUtils.lerp(state.camera.position.y, camY, damp);
+    state.camera.position.z = THREE.MathUtils.lerp(state.camera.position.z, camZ, damp);
+    state.camera.lookAt(0, THREE.MathUtils.lerp(0.1, 0.45, p), 0);
+
+    // 2. Hero cone 360° scroll rotation + playful tilt
+    if (coneGroupRef.current) {
+      const targetRotY = p * Math.PI * 4 + t * 0.35;
+      const targetRotZ = Math.sin(p * Math.PI * 2) * 0.22;
+      const targetPosY = -0.15 + Math.sin(p * Math.PI) * 0.35;
+      coneGroupRef.current.rotation.y = THREE.MathUtils.lerp(
+        coneGroupRef.current.rotation.y,
+        targetRotY,
+        damp
+      );
+      coneGroupRef.current.rotation.z = THREE.MathUtils.lerp(
+        coneGroupRef.current.rotation.z,
+        targetRotZ,
+        damp
+      );
+      coneGroupRef.current.position.y = THREE.MathUtils.lerp(
+        coneGroupRef.current.position.y,
+        targetPosY,
+        damp
+      );
+    }
+
+    // 3. Architectural stage parallax on scroll (Arch & Stepped Blocks)
+    if (archRef.current) {
+      archRef.current.position.x = THREE.MathUtils.lerp(
+        archRef.current.position.x,
+        2.25 + p * 0.9,
+        damp
+      );
+      archRef.current.rotation.y = THREE.MathUtils.lerp(
+        archRef.current.rotation.y,
+        -0.25 + p * 0.45,
+        damp
+      );
+    }
+    if (blocksRef.current) {
+      blocksRef.current.position.x = THREE.MathUtils.lerp(
+        blocksRef.current.position.x,
+        -p * 0.8,
+        damp
+      );
+      blocksRef.current.position.y = THREE.MathUtils.lerp(
+        blocksRef.current.position.y,
+        -p * 0.35,
+        damp
+      );
+    }
+
+    // 4. Floating marbles orbit on scroll
+    if (marble1Ref.current) {
+      marble1Ref.current.position.y = -1.18 + Math.sin(t * 1.6 + p * 6) * 0.18;
+    }
+    if (marble2Ref.current) {
+      marble2Ref.current.position.y = -1.25 + Math.cos(t * 1.4 + p * 5) * 0.16;
+    }
   });
 
   return (
-    <group position={[0, -0.45, 0]}>
-      {/* Central Circular Pedestal (Chispa signature) */}
+    <group ref={worldRef} position={[0, -0.45, 0]}>
+      {/* Central Circular Pedestal */}
       <mesh position={[0, -1.55, 0]} receiveShadow castShadow>
         <cylinderGeometry args={[1.55, 1.6, 0.36, 64]} />
         <meshStandardMaterial color={flavor.stageColor} roughness={0.35} metalness={0.05} />
       </mesh>
 
       {/* Left Stepped Geometric Blocks */}
-      <mesh position={[-2.65, -1.15, -0.6]} castShadow receiveShadow>
-        <boxGeometry args={[1.4, 0.55, 1.2]} />
-        <meshStandardMaterial color={flavor.stageColor} roughness={0.3} />
-      </mesh>
-      <mesh position={[-3.05, -0.75, -0.9]} castShadow receiveShadow>
-        <boxGeometry args={[1.1, 0.45, 1.0]} />
-        <meshStandardMaterial color={flavor.archColor} roughness={0.28} />
-      </mesh>
+      <group ref={blocksRef}>
+        <mesh position={[-2.65, -1.15, -0.6]} castShadow receiveShadow>
+          <boxGeometry args={[1.4, 0.55, 1.2]} />
+          <meshStandardMaterial color={flavor.stageColor} roughness={0.3} />
+        </mesh>
+        <mesh position={[-3.05, -0.75, -0.9]} castShadow receiveShadow>
+          <boxGeometry args={[1.1, 0.45, 1.0]} />
+          <meshStandardMaterial color={flavor.archColor} roughness={0.28} />
+        </mesh>
+      </group>
 
-      {/* Right Bold 3D Arch (Chispa signature) */}
-      <group position={[2.25, -0.25, -0.35]} rotation={[0, -0.25, 0]}>
+      {/* Right Bold 3D Arch */}
+      <group ref={archRef} position={[2.25, -0.25, -0.35]} rotation={[0, -0.25, 0]}>
         <mesh position={[-0.95, -0.65, 0]} castShadow receiveShadow>
           <boxGeometry args={[0.42, 1.5, 0.48]} />
           <meshStandardMaterial color={flavor.archColor} roughness={0.25} />
@@ -182,7 +259,6 @@ function StageAndGelato({
           <torusGeometry args={[0.95, 0.22, 24, 48, Math.PI]} />
           <meshStandardMaterial color={flavor.archColor} roughness={0.25} />
         </mesh>
-        {/* Cylinder + Glossy Marigold Sphere inside the Arch */}
         <mesh position={[0, -0.95, -0.2]} castShadow>
           <cylinderGeometry args={[0.38, 0.4, 0.85, 32]} />
           <meshStandardMaterial color={flavor.archColor} roughness={0.3} />
@@ -198,20 +274,19 @@ function StageAndGelato({
         </mesh>
       </group>
 
-      {/* Glossy Accent Marbles around Pedestal */}
-      <mesh position={[1.15, -1.18, 0.95]} castShadow>
+      {/* Glossy Accent Marbles */}
+      <mesh ref={marble1Ref} position={[1.15, -1.18, 0.95]} castShadow>
         <sphereGeometry args={[0.26, 32, 32]} />
         <meshPhysicalMaterial color={flavor.archColor} roughness={0.05} metalness={0.4} clearcoat={1} />
       </mesh>
-      <mesh position={[-1.55, -1.25, 0.5]} castShadow>
+      <mesh ref={marble2Ref} position={[-1.55, -1.25, 0.5]} castShadow>
         <sphereGeometry args={[0.24, 32, 32]} />
         <meshPhysicalMaterial color="#f8efdd" roughness={0.18} clearcoat={0.8} />
       </mesh>
 
       {/* Hero 3D Barquillo San Francisco Gelato Cone */}
-      <Float speed={1.8} rotationIntensity={0.08} floatIntensity={0.18}>
+      <Float speed={1.6} rotationIntensity={0.06} floatIntensity={0.16}>
         <group ref={coneGroupRef} position={[0, -0.15, 0]}>
-          {/* Waffle Cone */}
           <mesh position={[0, -0.55, 0]} rotation={[Math.PI, 0, 0]} castShadow receiveShadow>
             <coneGeometry args={[0.56, 1.95, 48]} />
             <meshStandardMaterial
@@ -226,19 +301,16 @@ function StageAndGelato({
             <meshStandardMaterial color="#b57433" roughness={0.7} />
           </mesh>
 
-          {/* Scoop 1 (Simple) */}
           <mesh geometry={scoopGeo1} position={[0, 0.72, 0]} castShadow receiveShadow>
             <meshPhysicalMaterial color={flavor.scoops[0]} roughness={0.35} clearcoat={0.25} />
           </mesh>
 
-          {/* Scoop 2 (Doble) */}
           {scoopsCount >= 2 && (
             <mesh geometry={scoopGeo2} position={[0, 1.38, 0]} scale={0.94} castShadow receiveShadow>
               <meshPhysicalMaterial color={flavor.scoops[1]} roughness={0.35} clearcoat={0.25} />
             </mesh>
           )}
 
-          {/* Scoop 3 (Triple) + Wafer Roll */}
           {scoopsCount >= 3 && (
             <group>
               <mesh geometry={scoopGeo3} position={[0, 1.98, 0]} scale={0.86} castShadow receiveShadow>
@@ -259,16 +331,18 @@ function StageAndGelato({
 export function ChispaGelatoStage3D({
   flavor,
   scoopsCount,
+  scrollProgress,
 }: {
   flavor: ChispaFlavor;
   scoopsCount: 1 | 2 | 3;
+  scrollProgress: number;
 }) {
   return (
-    <div className="h-full w-full cursor-grab active:cursor-grabbing">
+    <div className="h-full w-full">
       <Canvas
         shadows
         dpr={[1, 2]}
-        camera={{ position: [0, 0.65, 6.2], fov: 36 }}
+        camera={{ position: [0, 0.65, 6.4], fov: 36 }}
         gl={{ antialias: true, alpha: true }}
       >
         <ambientLight intensity={0.75} color="#fff6eb" />
@@ -280,10 +354,13 @@ export function ChispaGelatoStage3D({
           shadow-mapSize={[1024, 1024]}
         />
         <pointLight position={[-4, 3, 2]} intensity={0.8} color="#ffb000" />
-        <StageAndGelato flavor={flavor} scoopsCount={scoopsCount} />
+        <ScrollChoreographedStage
+          flavor={flavor}
+          scoopsCount={scoopsCount}
+          scrollProgress={scrollProgress}
+        />
         <ContactShadows position={[0, -2.18, 0]} opacity={0.35} scale={11} blur={2.2} far={4} />
         <Environment preset="sunset" />
-        <OrbitControls enableZoom={false} enablePan={false} maxPolarAngle={Math.PI / 1.9} minPolarAngle={Math.PI / 3.2} />
       </Canvas>
     </div>
   );
