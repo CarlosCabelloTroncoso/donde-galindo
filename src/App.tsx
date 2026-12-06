@@ -646,8 +646,8 @@ export default function App() {
                   </a>
                 </li>
                 <li>
-                  <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="hover:underline">
-                    Instagram
+                  <a href="https://instagram.com/gelateria.donde_galindo" target="_blank" rel="noopener noreferrer" className="hover:underline">
+                    @gelateria.donde_galindo
                   </a>
                 </li>
                 <li>
