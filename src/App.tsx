@@ -612,7 +612,7 @@ export default function App() {
           className="mt-10 select-none overflow-hidden px-2 text-center leading-none"
         >
           <div
-            className="font-display inline-flex justify-center text-[21.5vw] leading-[0.82] text-[#ffb000] transition-transform duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)]"
+            className="font-display inline-flex w-full justify-center text-[17.5vw] leading-[0.84] text-[#ffb000] transition-transform duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)]"
             style={{
               transform: footerRevealed ? 'translateY(8%)' : 'translateY(105%)',
             }}
