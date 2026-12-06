@@ -595,26 +595,39 @@ export default function App() {
           </div>
         </div>
 
-        {/* Monumental cropped yellow GALINDO wordmark at bottom (rises on scroll + bouncy letter hover like Chispa) */}
+        {/* Monumental yellow GALINDO wordmark (stays yellow, gentle bouncy lift on hover like Chispa) */}
         <div
           ref={footerWordmarkRef}
-          className="mt-12 select-none overflow-hidden text-center leading-none"
+          className="mt-10 select-none overflow-hidden px-2 text-center leading-none"
         >
           <div
-            className="font-display inline-flex justify-center text-[22vw] leading-none text-[#ffb000] transition-transform duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)]"
+            className="font-display inline-flex justify-center text-[21.5vw] leading-[0.82] text-[#ffb000] transition-transform duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)]"
             style={{
-              transform: footerRevealed ? 'translateY(16%)' : 'translateY(105%)',
+              transform: footerRevealed ? 'translateY(8%)' : 'translateY(105%)',
             }}
           >
             {'GALINDO'.split('').map((letter, idx) => (
               <span
                 key={idx}
-                className="inline-block cursor-pointer transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-6 hover:scale-110 hover:rotate-[-4deg] hover:text-[#f8efdd]"
+                className="inline-block cursor-default transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-4"
               >
                 {letter}
               </span>
             ))}
           </div>
+        </div>
+
+        {/* Bottom Copyright & Volver Arriba bar (identical to Chispa) */}
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 border-t border-[#f8efdd]/15 px-5 py-5 text-[#f8efdd]/80 sm:flex-row sm:px-10">
+          <p className="font-mono-label text-[11px]">
+            © 2026 DONDE GALINDO · GELATERÍA ARTESANAL & RESTAURANTE
+          </p>
+          <a
+            href="#top"
+            className="font-mono-label text-[11px] text-[#f8efdd] transition-colors hover:text-[#ffb000]"
+          >
+            VOLVER ARRIBA ↑
+          </a>
         </div>
       </footer>
 
