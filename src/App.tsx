@@ -301,26 +301,26 @@ export default function App() {
             </p>
           </div>
 
-          <div className="mx-auto my-auto grid w-full max-w-[1440px] items-center gap-8 py-8 lg:grid-cols-12 lg:gap-10 lg:py-10">
+          <div className="mx-auto mt-auto grid w-full max-w-[1440px] items-center gap-3 pb-2 lg:my-auto lg:grid-cols-12 lg:gap-10 lg:py-10">
             {/* Left Flavor Info */}
-            <div className="rounded-2xl bg-black/25 p-5 backdrop-blur-sm lg:col-span-4 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
-              <p className="font-mono-label text-[11px] text-[#ffb000] sm:text-xs">
+            <div className="rounded-2xl bg-black/35 p-4 backdrop-blur-md lg:col-span-4 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+              <p className="font-mono-label text-[10px] text-[#ffb000] sm:text-xs">
                 {activeFlavor.number} — {activeFlavor.code}
               </p>
-              <h2 className="font-display mt-2 text-3xl uppercase text-[#f8efdd] sm:text-5xl lg:text-6xl">
+              <h2 className="font-display mt-1 text-2xl uppercase text-[#f8efdd] sm:text-4xl lg:mt-2 lg:text-6xl">
                 {activeFlavor.name}
               </h2>
-              <p className="mt-3 text-sm font-medium text-[#f8efdd]/95 sm:mt-4 sm:text-base">
+              <p className="mt-1.5 hidden text-sm font-medium text-[#f8efdd]/95 sm:block lg:mt-4 lg:text-base">
                 {activeFlavor.subtitle}
               </p>
 
               {/* Size Switcher (Simple / Doble / Triple) */}
-              <div className="mt-5 flex flex-wrap gap-2 sm:mt-6">
+              <div className="mt-3 flex flex-wrap gap-1.5 sm:mt-5 sm:gap-2">
                 {([1, 2, 3] as const).map((count) => (
                   <button
                     key={count}
                     onClick={() => setScoopsCount(count)}
-                    className={`rounded-full px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider transition-all sm:px-4 sm:text-xs ${
+                    className={`rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider transition-all sm:px-4 sm:py-2 sm:text-xs ${
                       scoopsCount === count
                         ? 'bg-[#ffb000] text-[#1a1220]'
                         : 'border border-[#f8efdd]/45 bg-black/25 text-[#f8efdd] hover:bg-[#f8efdd]/15'
@@ -336,23 +336,23 @@ export default function App() {
             <div className="hidden lg:col-span-4 lg:block" />
 
             {/* Right Dot-Rating Meter + Price + Add Button */}
-            <div className="rounded-2xl bg-black/25 p-5 backdrop-blur-sm lg:col-span-4 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
-              <div className="border-t border-[#f8efdd]/25">
+            <div className="rounded-2xl bg-black/35 p-4 backdrop-blur-md lg:col-span-4 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+              <div className="hidden border-t border-[#f8efdd]/25 lg:block">
                 <RatingDots label="DULCE" value={activeFlavor.ratings.dulce} />
                 <RatingDots label="CREMOSO" value={activeFlavor.ratings.cremoso} />
                 <RatingDots label="FRUTAL" value={activeFlavor.ratings.frutal} />
                 <RatingDots label="CRUJIENTE" value={activeFlavor.ratings.crujiente} />
               </div>
 
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-4 sm:mt-8">
-                <span className="font-display text-4xl text-[#f8efdd] sm:text-6xl">
+              <div className="flex items-center justify-between gap-3 lg:mt-8">
+                <span className="font-display text-3xl text-[#f8efdd] sm:text-5xl lg:text-6xl">
                   {formatCLP(sizePrices[scoopsCount].price)}
                 </span>
                 <button
                   onClick={addCurrentCone}
-                  className="rounded-full bg-[#f8efdd] px-6 py-3.5 text-xs font-extrabold text-[#1a1220] shadow-lg transition-transform hover:scale-105 sm:px-7 sm:py-4 sm:text-sm"
+                  className="rounded-full bg-[#f8efdd] px-5 py-3 text-xs font-extrabold text-[#1a1220] shadow-lg transition-transform hover:scale-105 sm:px-7 sm:py-4 sm:text-sm"
                 >
-                  Agregar al pedido +
+                  Agregar +
                 </button>
               </div>
             </div>
