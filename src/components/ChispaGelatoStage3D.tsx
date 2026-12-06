@@ -31,9 +31,9 @@ export const CHISPA_FLAVORS: ChispaFlavor[] = [
     name: 'CHOCOLATE & VAINILLA',
     subtitle: 'El remolino clásico más cremoso en Barquillo San Francisco.',
     description: 'Cacao intenso y vainilla natural en un equilibrio perfecto.',
-    bg: '#d81560',
-    stageColor: '#f28cb1',
-    archColor: '#b80e50',
+    bg: '#4A2E1B',
+    stageColor: '#8C5E3C',
+    archColor: '#331E10',
     accentColor: '#ffb000',
     tintColor: '#ffffff',
     ratings: { dulce: 4, cremoso: 5, frutal: 1, crujiente: 5 },
@@ -270,10 +270,13 @@ function ScrollChoreographedStage({
     const p = THREE.MathUtils.clamp(scrollProgressRef.current, 0, 1);
     const damp = Math.min(1, delta * 7);
 
-    // 1. Camera scroll choreography + mouse parallax
-    const camX = Math.sin(p * Math.PI * 1.4) * 1.15 + state.pointer.x * 0.4;
-    const camY = THREE.MathUtils.lerp(0.65, 1.05, p) + state.pointer.y * 0.22;
-    const camZ = THREE.MathUtils.lerp(6.4, 4.9, Math.sin(p * Math.PI));
+    // 1. Camera scroll choreography + mouse parallax + responsive mobile zoom
+    const isMobile = state.size.width < 768;
+    const baseZ = isMobile ? 7.8 : 6.4;
+    const zoomZ = isMobile ? 6.2 : 4.9;
+    const camX = Math.sin(p * Math.PI * 1.4) * (isMobile ? 0.55 : 1.15) + state.pointer.x * 0.35;
+    const camY = THREE.MathUtils.lerp(0.65, 1.05, p) + state.pointer.y * 0.2;
+    const camZ = THREE.MathUtils.lerp(baseZ, zoomZ, Math.sin(p * Math.PI));
 
     state.camera.position.x = THREE.MathUtils.lerp(state.camera.position.x, camX, damp);
     state.camera.position.y = THREE.MathUtils.lerp(state.camera.position.y, camY, damp);
