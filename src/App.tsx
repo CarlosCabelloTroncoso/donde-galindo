@@ -209,45 +209,45 @@ export default function App() {
         {/* SECTION 1: HERO Overlay (pulled up over sticky 3D stage) */}
         <section
           id="top"
-          className="relative z-10 -mt-[100vh] flex min-h-screen w-full flex-col justify-between px-5 pt-24 pb-8 sm:px-10"
+          className="relative z-10 -mt-[100vh] flex min-h-screen w-full flex-col justify-between bg-gradient-to-t from-black/45 via-transparent to-black/20 px-4 pt-20 pb-8 sm:px-10 sm:pt-24"
         >
           <div className="mx-auto flex w-full max-w-[1440px] justify-between">
-            <p className="font-mono-label text-[11px] text-[#f8efdd]/85">
+            <p className="font-mono-label text-[10px] text-[#f8efdd]/90 sm:text-[11px]">
               GELATERÍA ARTESANAL · {SHOP_INFO.coneBrand}
             </p>
-            <p className="font-mono-label hidden text-[11px] text-[#f8efdd]/85 sm:block">
+            <p className="font-mono-label hidden text-[11px] text-[#f8efdd]/90 sm:block">
               {SHOP_INFO.hoursWeekday} · {SHOP_INFO.closedDay}
             </p>
           </div>
 
           <div className="mx-auto flex w-full max-w-[1440px] flex-col items-start justify-between gap-6 md:flex-row md:items-end">
             <div>
-              <h1 className="font-display text-4xl uppercase text-[#f8efdd] sm:text-6xl">
+              <h1 className="font-display text-3xl uppercase text-[#f8efdd] drop-shadow-sm sm:text-5xl lg:text-6xl">
                 GELATO REAL.
                 <br />
                 BARQUILLO CRUJIENTE.
               </h1>
-              <p className="font-script -mt-2 text-4xl text-[#ffb000] sm:text-5xl">
+              <p className="font-script -mt-1 text-3xl text-[#ffb000] drop-shadow-sm sm:-mt-2 sm:text-5xl">
                 demasiado bueno.
               </p>
 
-              <div className="mt-6 flex flex-wrap items-center gap-5">
+              <div className="mt-5 flex flex-wrap items-center gap-4 sm:mt-6 sm:gap-5">
                 <a
                   href="#sabores"
-                  className="inline-flex items-center gap-2.5 rounded-full bg-[#1a1220] px-7 py-3.5 text-sm font-bold text-[#f8efdd] transition-transform hover:scale-105"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#1a1220] px-6 py-3 text-xs font-bold text-[#f8efdd] transition-transform hover:scale-105 sm:px-7 sm:py-3.5 sm:text-sm"
                 >
                   Conoce los sabores <ArrowRight className="h-4 w-4" />
                 </a>
                 <a
                   href="#carta"
-                  className="inline-flex items-center gap-1.5 border-b border-[#f8efdd] pb-1 text-sm font-medium text-[#f8efdd] transition-opacity hover:opacity-80"
+                  className="inline-flex items-center gap-1.5 border-b border-[#f8efdd] pb-1 text-xs font-medium text-[#f8efdd] transition-opacity hover:opacity-80 sm:text-sm"
                 >
                   o ver la carta <ArrowRight className="h-3.5 w-3.5" />
                 </a>
               </div>
             </div>
 
-            <div className="font-mono-label flex items-center gap-4 text-[11px] text-[#f8efdd]/85">
+            <div className="font-mono-label hidden items-center gap-4 text-[11px] text-[#f8efdd]/90 md:flex">
               <span className="inline-flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-[#ffb000]" />
                 MUEVE EL MOUSE
@@ -260,38 +260,38 @@ export default function App() {
         {/* SECTION 2: (02) LOS SABORES Overlay over the SAME 3D Stage */}
         <section
           id="sabores"
-          className="relative z-10 flex min-h-screen flex-col justify-between px-5 py-20 sm:px-10"
+          className="relative z-10 flex min-h-screen flex-col justify-between bg-gradient-to-t from-black/55 via-black/15 to-transparent px-4 py-16 sm:px-10 sm:py-20"
         >
           <div className="mx-auto flex w-full max-w-[1440px] justify-between">
-            <p className="font-mono-label text-xs text-[#f8efdd]/90">(02) LOS SABORES</p>
-            <p className="font-mono-label text-xs text-[#f8efdd]/90">
+            <p className="font-mono-label text-[11px] text-[#f8efdd]/90 sm:text-xs">(02) LOS SABORES</p>
+            <p className="font-mono-label text-[11px] text-[#f8efdd]/90 sm:text-xs">
               SIMPLE · DOBLE · TRIPLE
             </p>
           </div>
 
-          <div className="mx-auto my-auto grid w-full max-w-[1440px] items-center gap-10 py-10 lg:grid-cols-12">
+          <div className="mx-auto my-auto grid w-full max-w-[1440px] items-center gap-8 py-8 lg:grid-cols-12 lg:gap-10 lg:py-10">
             {/* Left Flavor Info */}
-            <div className="lg:col-span-4">
-              <p className="font-mono-label text-xs text-[#f8efdd]/85">
+            <div className="rounded-2xl bg-black/25 p-5 backdrop-blur-sm lg:col-span-4 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+              <p className="font-mono-label text-[11px] text-[#ffb000] sm:text-xs">
                 {activeFlavor.number} — {activeFlavor.code}
               </p>
-              <h2 className="font-display mt-2 text-5xl uppercase text-[#f8efdd] sm:text-6xl">
+              <h2 className="font-display mt-2 text-3xl uppercase text-[#f8efdd] sm:text-5xl lg:text-6xl">
                 {activeFlavor.name}
               </h2>
-              <p className="mt-4 text-base font-medium text-[#f8efdd]/90">
+              <p className="mt-3 text-sm font-medium text-[#f8efdd]/95 sm:mt-4 sm:text-base">
                 {activeFlavor.subtitle}
               </p>
 
               {/* Size Switcher (Simple / Doble / Triple) */}
-              <div className="mt-6 flex flex-wrap gap-2">
+              <div className="mt-5 flex flex-wrap gap-2 sm:mt-6">
                 {([1, 2, 3] as const).map((count) => (
                   <button
                     key={count}
                     onClick={() => setScoopsCount(count)}
-                    className={`rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider transition-all ${
+                    className={`rounded-full px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider transition-all sm:px-4 sm:text-xs ${
                       scoopsCount === count
-                        ? 'bg-[#1a1220] text-[#f8efdd]'
-                        : 'border border-[#f8efdd]/40 bg-[#1a1220]/20 text-[#f8efdd] backdrop-blur-sm hover:bg-[#f8efdd]/15'
+                        ? 'bg-[#ffb000] text-[#1a1220]'
+                        : 'border border-[#f8efdd]/45 bg-black/25 text-[#f8efdd] hover:bg-[#f8efdd]/15'
                     }`}
                   >
                     {sizePrices[count].label} ({formatCLP(sizePrices[count].price)})
@@ -300,11 +300,11 @@ export default function App() {
               </div>
             </div>
 
-            {/* Center Spacer (keeps the live 3D gelato unobstructed in the middle!) */}
+            {/* Center Spacer (keeps the live 3D gelato unobstructed in the middle on desktop!) */}
             <div className="hidden lg:col-span-4 lg:block" />
 
             {/* Right Dot-Rating Meter + Price + Add Button */}
-            <div className="lg:col-span-4">
+            <div className="rounded-2xl bg-black/25 p-5 backdrop-blur-sm lg:col-span-4 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
               <div className="border-t border-[#f8efdd]/25">
                 <RatingDots label="DULCE" value={activeFlavor.ratings.dulce} />
                 <RatingDots label="CREMOSO" value={activeFlavor.ratings.cremoso} />
@@ -312,13 +312,13 @@ export default function App() {
                 <RatingDots label="CRUJIENTE" value={activeFlavor.ratings.crujiente} />
               </div>
 
-              <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-                <span className="font-display text-5xl text-[#f8efdd] sm:text-6xl">
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-4 sm:mt-8">
+                <span className="font-display text-4xl text-[#f8efdd] sm:text-6xl">
                   {formatCLP(sizePrices[scoopsCount].price)}
                 </span>
                 <button
                   onClick={addCurrentCone}
-                  className="rounded-full bg-[#f8efdd] px-7 py-4 text-sm font-extrabold text-[#1a1220] shadow-lg transition-transform hover:scale-105"
+                  className="rounded-full bg-[#f8efdd] px-6 py-3.5 text-xs font-extrabold text-[#1a1220] shadow-lg transition-transform hover:scale-105 sm:px-7 sm:py-4 sm:text-sm"
                 >
                   Agregar al pedido +
                 </button>
@@ -327,7 +327,7 @@ export default function App() {
           </div>
 
           {/* Bottom Circular Flavor Switcher */}
-          <div className="mx-auto flex items-center justify-center gap-3">
+          <div className="mx-auto mt-4 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
             {CHISPA_FLAVORS.map((flav) => {
               const isSelected = flav.id === activeFlavor.id;
               return (
@@ -335,14 +335,14 @@ export default function App() {
                   key={flav.id}
                   onClick={() => setActiveFlavor(flav)}
                   title={flav.name}
-                  className={`flex h-14 w-14 items-center justify-center rounded-full border-2 transition-transform hover:scale-110 ${
+                  className={`flex h-11 w-11 items-center justify-center rounded-full border-2 transition-transform hover:scale-110 sm:h-14 sm:w-14 ${
                     isSelected
-                      ? 'scale-110 border-[#1a1220] bg-[#f8efdd] shadow-lg'
-                      : 'border-[#f8efdd]/40 bg-[#f8efdd]/20'
+                      ? 'scale-110 border-[#ffb000] bg-[#f8efdd] shadow-lg'
+                      : 'border-[#f8efdd]/45 bg-[#f8efdd]/20'
                   }`}
                 >
                   <span
-                    className="h-8 w-8 rounded-full border border-[#1a1220]/20"
+                    className="h-6 w-6 rounded-full border border-[#1a1220]/20 sm:h-8 sm:w-8"
                     style={{ backgroundColor: flav.bg }}
                   />
                 </button>
@@ -418,14 +418,14 @@ export default function App() {
         </div>
       </section>
 
-      {/* SECTION 5: VIBRANT ROSA FOOTER (Chispa-exact with giant yellow wordmark) */}
-      <footer className="relative z-20 overflow-hidden bg-[#d81560] pt-20 text-[#f8efdd]">
-        <div className="mx-auto grid max-w-6xl gap-12 px-5 sm:px-10 lg:grid-cols-12">
+      {/* SECTION 5: CAFE ROBLE FOOTER (with giant golden GALINDO wordmark) */}
+      <footer className="relative z-20 overflow-hidden bg-[#4A2E1B] pt-20 text-[#f8efdd]">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 sm:px-10 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-6">
-            <h2 className="font-display text-6xl uppercase text-[#f8efdd] sm:text-7xl">
+            <h2 className="font-display text-5xl uppercase text-[#f8efdd] sm:text-7xl">
               SIEMPRE
             </h2>
-            <p className="font-script -mt-3 text-6xl text-[#ffb000] sm:text-7xl">
+            <p className="font-script -mt-2 text-5xl text-[#ffb000] sm:-mt-3 sm:text-7xl">
               con antojo.
             </p>
             <p className="mt-4 max-w-md text-sm text-[#f8efdd]/90">
@@ -434,7 +434,7 @@ export default function App() {
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-6 lg:col-span-6">
+          <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:col-span-6">
             <div>
               <p className="font-mono-label text-[11px] text-[#ffb000]">SABORES</p>
               <ul className="mt-3 space-y-2 text-sm font-semibold">
@@ -533,7 +533,7 @@ export default function App() {
                     >
                       <div>
                         <p className="font-bold text-[#1a1220]">{item.name}</p>
-                        <p className="text-xs font-bold text-[#d81560]">
+                        <p className="text-xs font-bold text-[#6E3F1D]">
                           {formatCLP(item.price * qty)}
                         </p>
                       </div>
@@ -547,7 +547,7 @@ export default function App() {
                         <span className="w-5 text-center text-xs font-extrabold">{qty}</span>
                         <button
                           onClick={() => addToCart(item)}
-                          className="flex h-7 w-7 items-center justify-center rounded-full bg-[#d81560] text-[#f8efdd]"
+                          className="flex h-7 w-7 items-center justify-center rounded-full bg-[#6E3F1D] text-[#f8efdd]"
                         >
                           <Plus className="h-3.5 w-3.5" />
                         </button>
