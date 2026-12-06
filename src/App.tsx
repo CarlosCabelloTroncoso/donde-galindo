@@ -286,7 +286,7 @@ export default function App() {
         >
           <div className="mx-auto flex w-full max-w-[1440px] justify-between">
             <p className="font-mono-label text-[10px] text-[#f8efdd]/90 sm:text-[11px]">
-              GELATERÍA ARTESANAL · {SHOP_INFO.coneBrand}
+              HELADOS SAN FRANCISCO · CALIDAD Y PRECIO
             </p>
             <p className="font-mono-label hidden text-[11px] text-[#f8efdd]/90 sm:block">
               {SHOP_INFO.hoursWeekday} · {SHOP_INFO.closedDay}
@@ -296,9 +296,9 @@ export default function App() {
           <div className="mx-auto flex w-full max-w-[1440px] flex-col items-start justify-between gap-6 md:flex-row md:items-end">
             <div>
               <h1 className="font-display text-3xl uppercase text-[#f8efdd] drop-shadow-sm sm:text-5xl lg:text-6xl">
-                GELATO REAL.
+                HELADOS SAN FRANCISCO.
                 <br />
-                BARQUILLO CRUJIENTE.
+                CALIDAD Y PRECIO.
               </h1>
               <p className="font-script -mt-1 text-3xl text-[#ffb000] drop-shadow-sm sm:-mt-2 sm:text-5xl">
                 demasiado bueno.
@@ -519,7 +519,7 @@ export default function App() {
               <div>
                 <p className="font-mono-label text-xs text-[#ffb000]">DÓNDE ESTAMOS</p>
                 <p className="mt-1 text-sm text-[#f8efdd]/80">
-                  {SHOP_INFO.name} · Gelatería & Restaurante
+                  {SHOP_INFO.name} · Heladería & Restaurante
                 </p>
                 <a
                   href={GOOGLE_MAPS_URL}
@@ -631,7 +631,7 @@ export default function App() {
         {/* Bottom Copyright & Volver Arriba bar (identical to Chispa) */}
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 border-t border-[#f8efdd]/15 px-5 py-5 text-[#f8efdd]/80 sm:flex-row sm:px-10">
           <p className="font-mono-label text-[11px]">
-            © 2026 DONDE GALINDO · GELATERÍA ARTESANAL & RESTAURANTE
+            © 2026 DONDE GALINDO · HELADOS SAN FRANCISCO & RESTAURANTE
           </p>
           <a
             href="#top"
