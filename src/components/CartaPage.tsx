@@ -149,9 +149,20 @@ export function CartaPage({
                       </span>
                     </div>
 
-                    <div className="my-4 flex h-20 items-center justify-center rounded-xl bg-[#ecdfc6]/70 text-4xl">
-                      {CATEGORY_EMOJI[item.category]}
-                    </div>
+                    {item.image ? (
+                      <div className="my-3.5 overflow-hidden rounded-xl border border-[#1a1220]/20 bg-[#ecdfc6]">
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          loading="lazy"
+                          className="h-44 w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      </div>
+                    ) : (
+                      <div className="my-4 flex h-20 items-center justify-center rounded-xl bg-[#ecdfc6]/70 text-4xl">
+                        {CATEGORY_EMOJI[item.category]}
+                      </div>
+                    )}
 
                     <h2 className="font-display text-2xl uppercase leading-tight text-[#1a1220]">
                       {item.name}
