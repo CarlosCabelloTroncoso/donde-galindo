@@ -395,12 +395,47 @@ export default function App() {
         onRemove={removeFromCart}
       />
 
-      {/* SECTION 4: SOLID DARK INK (#1a1220) — HISTORIA & DÓNDE ESTAMOS */}
+      {/* SECTION 4: SOLID DARK INK (#1a1220) — MONUMENTAL MARQUEE + HISTORIA & DÓNDE ESTAMOS */}
       <section
         id="historia"
-        className="relative z-20 bg-[#1a1220] py-24 px-5 text-[#f8efdd] sm:px-10 lg:px-14"
+        className="relative z-20 overflow-hidden bg-[#1a1220] pt-14 pb-24 text-[#f8efdd] sm:pt-20"
       >
-        <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-12 lg:items-center">
+        {/* Monumental Yellow Marquee (identical to Chispa's "DEL PUESTO A LA LATA") */}
+        <div className="mb-16 overflow-hidden sm:mb-20">
+          <div className="animate-marquee">
+            {[0, 1].map((dup) => (
+              <div key={dup} className="flex shrink-0 items-center gap-10 pr-10 sm:gap-14 sm:pr-14">
+                {[
+                  'DEL BARQUILLO',
+                  'A TU MESA',
+                  'DONDE GALINDO',
+                  'BARQUILLOS SAN FRANCISCO',
+                ].map((phrase, idx) => (
+                  <span key={idx} className="flex items-center gap-10 sm:gap-14">
+                    <span className="font-display text-[clamp(3.2rem,9vw,8.5rem)] uppercase leading-none text-[#ffb000]">
+                      {phrase}
+                    </span>
+                    {/* Inline illustrated Barquillo icon matching Chispa's cart */}
+                    <svg
+                      viewBox="0 0 64 80"
+                      className="h-[clamp(2.8rem,7.5vw,7rem)] w-auto shrink-0"
+                      aria-hidden="true"
+                    >
+                      <path d="M18 40 L46 40 L32 76 Z" fill="#d49147" stroke="#f8efdd" strokeWidth="2.5" strokeLinejoin="round" />
+                      <line x1="23" y1="42" x2="36" y2="64" stroke="#5c321d" strokeWidth="2" />
+                      <line x1="41" y1="42" x2="28" y2="64" stroke="#5c321d" strokeWidth="2" />
+                      <circle cx="32" cy="30" r="14" fill="#f8efdd" stroke="#1a1220" strokeWidth="2.5" />
+                      <circle cx="32" cy="17" r="11" fill="#d81560" stroke="#1a1220" strokeWidth="2.5" />
+                      <circle cx="32" cy="8" r="5" fill="#ffb000" stroke="#1a1220" strokeWidth="2" />
+                    </svg>
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mx-auto grid max-w-6xl gap-12 px-5 sm:px-10 lg:grid-cols-12 lg:items-center lg:px-14">
           <div className="lg:col-span-7">
             <p className="font-mono-label text-xs text-[#ffb000]">
               (04) HISTORIA & UBICACIÓN
@@ -453,32 +488,6 @@ export default function App() {
           </div>
         </div>
       </section>
-
-      {/* INFINITE MARQUEE RIBBON (Chispa-style dark ink ticker right before footer) */}
-      <div className="relative z-20 overflow-hidden border-y border-[#f8efdd]/15 bg-[#1a1220] py-4 text-[#f8efdd]">
-        <div className="animate-marquee">
-          {[0, 1].map((dup) => (
-            <div key={dup} className="flex shrink-0 items-center gap-8 pr-8">
-              {[
-                'BARQUILLOS SAN FRANCISCO',
-                'SIMPLE $1.500',
-                'DOBLE $2.000',
-                'TRIPLE $3.500',
-                'HAMBURGUESA DE GALINDO',
-                'CHORRILLANA DE GALINDO',
-                'GELATERÍA ARTESANAL',
-              ].map((phrase, idx) => (
-                <span key={idx} className="flex items-center gap-8">
-                  <span className="font-display text-lg uppercase tracking-tight sm:text-2xl">
-                    {phrase}
-                  </span>
-                  <span className="text-lg text-[#ffb000]">★</span>
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
 
       {/* SECTION 5: CAFE ROBLE FOOTER (with giant golden GALINDO wordmark) */}
       <footer className="relative z-20 overflow-hidden bg-[#4A2E1B] pt-20 text-[#f8efdd]">
