@@ -4,6 +4,7 @@ export interface MenuItem {
   price: number;
   description?: string;
   badge?: string;
+  image?: string;
   category: MenuCategoryId;
 }
 
@@ -102,8 +103,35 @@ export const MENU_ITEMS: MenuItem[] = [
     badge: 'Especial',
     category: 'heladeria',
   },
+  {
+    id: 'panqueque-helado',
+    name: 'Panqueque con Helado',
+    price: 4500,
+    description: 'Panqueque tibio con helado, crema chantilly, salsa de chocolate y menta.',
+    badge: 'Especial',
+    image: '/images/platos/plato-01.jpg',
+    category: 'heladeria',
+  },
+  {
+    id: 'banana-split',
+    name: 'Banana Split',
+    price: 5500,
+    description: 'Plátano fresco con bolas de helado, crema chantilly, salsa de chocolate y decoración.',
+    badge: 'Especial',
+    image: '/images/platos/plato-02.jpg',
+    category: 'heladeria',
+  },
 
   // Novedades
+  {
+    id: 'promo-sandwich',
+    name: 'Promoción Sándwich + Papas + Bebida',
+    price: 6000,
+    description: 'Churrasco, Barros Luco o Lomito Luco acompañado de papas fritas y bebida en lata.',
+    badge: 'Promoción',
+    image: '/images/platos/plato-04.jpg',
+    category: 'novedad',
+  },
   {
     id: 'hamburguesa-galindo',
     name: 'Hamburguesa de Galindo',
@@ -119,6 +147,7 @@ export const MENU_ITEMS: MenuItem[] = [
     price: 15990,
     description: 'Nuestra chorrillana especial de la casa preparada con lomo.',
     badge: 'Novedad',
+    image: '/images/platos/plato-13.jpg',
     category: 'novedad',
   },
 
@@ -127,6 +156,7 @@ export const MENU_ITEMS: MenuItem[] = [
     id: 'empanada-queso',
     name: 'Empanadas de Queso',
     price: 1500,
+    image: '/images/platos/plato-05.jpg',
     category: 'para-disfrutar',
   },
   {
@@ -145,6 +175,7 @@ export const MENU_ITEMS: MenuItem[] = [
     id: 'lomo-pil-pil',
     name: 'Lomo Pil-Pil',
     price: 13900,
+    image: '/images/platos/plato-07.jpg',
     category: 'para-disfrutar',
   },
   {
@@ -152,6 +183,7 @@ export const MENU_ITEMS: MenuItem[] = [
     name: 'Ceviche de Salmón con Camarones',
     price: 15600,
     description: 'Con camarones, palta y más.',
+    image: '/images/platos/plato-12.jpg',
     category: 'para-disfrutar',
   },
   {
@@ -177,6 +209,7 @@ export const MENU_ITEMS: MenuItem[] = [
     id: 'lomo-plato-300',
     name: 'Lomo Plato 300 grs. (Solo)',
     price: 12600,
+    image: '/images/platos/plato-06.jpg',
     category: 'para-disfrutar',
   },
   {
@@ -192,6 +225,7 @@ export const MENU_ITEMS: MenuItem[] = [
     name: 'Churrasco Italiano',
     price: 7990,
     description: 'Vacuno o lomito.',
+    image: '/images/platos/plato-08.jpg',
     category: 'sandwich',
   },
   {
@@ -232,6 +266,7 @@ export const MENU_ITEMS: MenuItem[] = [
     id: 'cesar-pollo',
     name: 'César Pollo',
     price: 8900,
+    image: '/images/platos/plato-11.jpg',
     category: 'ensaladas',
   },
 
@@ -268,6 +303,7 @@ export const MENU_ITEMS: MenuItem[] = [
     id: 'ninos-papas',
     name: 'Papas Fritas',
     price: 4500,
+    image: '/images/platos/plato-10.jpg',
     category: 'ninos',
   },
   {
@@ -285,10 +321,20 @@ export const MENU_ITEMS: MenuItem[] = [
 
   // Líquidos
   {
+    id: 'mote-huesillo',
+    name: 'Mote con Huesillo',
+    price: 2500,
+    description: 'Bien frío, servido en vaso schoper tradicional chileno.',
+    badge: 'Clásico',
+    image: '/images/platos/plato-03.jpg',
+    category: 'liquidos',
+  },
+  {
     id: 'jugos-naturales',
     name: 'Jugos Naturales',
     price: 2500,
     description: 'Frutilla, Piña, Arándanos, Frambuesa, Maracuyá o Mango.',
+    image: '/images/platos/plato-09.jpg',
     category: 'liquidos',
   },
   {
