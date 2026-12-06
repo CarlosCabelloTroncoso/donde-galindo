@@ -34,11 +34,23 @@ export default function App() {
   const [cart, setCart] = useState<Record<string, { item: MenuItem; qty: number }>>({});
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [navVisible, setNavVisible] = useState(true);
+  const [stageActive, setStageActive] = useState(true);
   const [footerRevealed, setFooterRevealed] = useState(false);
   const scrollProgressRef = useRef(0);
   const stageWrapperRef = useRef<HTMLDivElement>(null);
   const footerWordmarkRef = useRef<HTMLDivElement>(null);
   const lastScrollYRef = useRef(0);
+
+  useEffect(() => {
+    const el = stageWrapperRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setStageActive(entry.isIntersecting),
+      { rootMargin: '150px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const el = footerWordmarkRef.current;
@@ -202,6 +214,7 @@ export default function App() {
               flavor={activeFlavor}
               scoopsCount={scoopsCount}
               scrollProgressRef={scrollProgressRef}
+              active={stageActive}
             />
           </div>
         </div>
