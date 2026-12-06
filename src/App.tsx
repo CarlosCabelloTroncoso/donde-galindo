@@ -6,6 +6,7 @@ import {
   type ChispaFlavor,
 } from './components/ChispaGelatoStage3D';
 import { ChispaMenuSection } from './components/ChispaMenuSection';
+import { CartaPage } from './components/CartaPage';
 import { MENU_ITEMS, SHOP_INFO, formatCLP, type MenuItem } from './data/menu';
 
 const GOOGLE_MAPS_URL = 'https://share.google/oyM2kPDKGUhSfeERl';
@@ -34,6 +35,7 @@ export default function App() {
   const [cart, setCart] = useState<Record<string, { item: MenuItem; qty: number }>>({});
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [currentView, setCurrentView] = useState<'home' | 'carta'>('home');
   const [navVisible, setNavVisible] = useState(true);
   const [stageActive, setStageActive] = useState(true);
   const [footerRevealed, setFooterRevealed] = useState(false);
@@ -214,24 +216,53 @@ export default function App() {
       >
         <div className="mx-auto flex max-w-[1440px] items-center justify-between">
           {/* Left Starburst + GALINDO Wordmark */}
-          <a href="#top" className="flex items-center gap-2.5 text-[#f8efdd]">
-            <svg className="h-6 w-6 fill-[#f8efdd]" viewBox="0 0 24 24">
+          <a
+            href="#top"
+            onClick={() => setCurrentView('home')}
+            className={`flex items-center gap-2.5 ${
+              currentView === 'carta' ? 'text-[#1a1220]' : 'text-[#f8efdd]'
+            }`}
+          >
+            <svg
+              className={`h-6 w-6 ${
+                currentView === 'carta' ? 'fill-[#1a1220]' : 'fill-[#f8efdd]'
+              }`}
+              viewBox="0 0 24 24"
+            >
               <path d="M12 0l2.6 7.4L22 5l-5.2 6L24 14l-7.8 1.2L18 23l-6-5.4L6 23l1.8-7.8L0 14l7.2-3L2 5l7.4 2.4z" />
             </svg>
-            <span className="font-display text-2xl tracking-tight text-[#f8efdd]">
+            <span className="font-display text-2xl tracking-tight">
               GALINDO
             </span>
           </a>
 
           {/* Center Nav Links */}
-          <nav className="hidden items-center gap-7 text-sm font-semibold text-[#f8efdd] md:flex">
-            <a href="#sabores" className="transition-opacity hover:opacity-75">
+          <nav
+            className={`hidden items-center gap-7 text-sm font-semibold md:flex ${
+              currentView === 'carta' ? 'text-[#1a1220]' : 'text-[#f8efdd]'
+            }`}
+          >
+            <a
+              href="#sabores"
+              onClick={() => setCurrentView('home')}
+              className="transition-opacity hover:opacity-75"
+            >
               Sabores
             </a>
-            <a href="#carta" className="transition-opacity hover:opacity-75">
-              Carta
-            </a>
-            <a href="#historia" className="transition-opacity hover:opacity-75">
+            <button
+              onClick={() => {
+                setCurrentView('carta');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="cursor-pointer transition-opacity hover:opacity-75"
+            >
+              ¡Carta!
+            </button>
+            <a
+              href="#historia"
+              onClick={() => setCurrentView('home')}
+              className="transition-opacity hover:opacity-75"
+            >
               Historia
             </a>
           </nav>
@@ -259,6 +290,18 @@ export default function App() {
         </div>
       </header>
 
+      {currentView === 'carta' ? (
+        <CartaPage
+          cart={cart}
+          onAdd={addToCart}
+          onRemove={removeFromCart}
+          onBackHome={() => {
+            setCurrentView('home');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+        />
+      ) : (
+        <>
       {/* CONTINUOUS FIXED 3D STAGE WRAPPER (Hero + Los Sabores share ONE scroll-choreographed 3D scene!) */}
       <div ref={stageWrapperRef} className="relative">
         {/* Sticky Full-Screen 3D Canvas + Giant Background GALINDO */}
@@ -534,6 +577,8 @@ export default function App() {
           </div>
         </div>
       </section>
+        </>
+      )}
 
       {/* SECTION 5: CAFE ROBLE FOOTER (with giant golden GALINDO wordmark) */}
       <footer className="relative z-20 overflow-hidden bg-[#4A2E1B] pt-20 text-[#f8efdd]">
@@ -658,21 +703,46 @@ export default function App() {
           </div>
 
           <nav className="flex flex-col gap-5">
-            {[
-              { label: 'INICIO', href: '#top' },
-              { label: 'SABORES', href: '#sabores' },
-              { label: 'LA CARTA', href: '#carta' },
-              { label: 'HISTORIA', href: '#historia' },
-            ].map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="font-display text-5xl uppercase text-[#f8efdd] transition-colors hover:text-[#ffb000]"
-              >
-                {link.label}
-              </a>
-            ))}
+            <a
+              href="#top"
+              onClick={() => {
+                setCurrentView('home');
+                setMobileMenuOpen(false);
+              }}
+              className="font-display text-5xl uppercase text-[#f8efdd] transition-colors hover:text-[#ffb000]"
+            >
+              INICIO
+            </a>
+            <a
+              href="#sabores"
+              onClick={() => {
+                setCurrentView('home');
+                setMobileMenuOpen(false);
+              }}
+              className="font-display text-5xl uppercase text-[#f8efdd] transition-colors hover:text-[#ffb000]"
+            >
+              SABORES
+            </a>
+            <button
+              onClick={() => {
+                setCurrentView('carta');
+                setMobileMenuOpen(false);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="font-display text-left text-5xl uppercase text-[#ffb000] transition-colors hover:text-[#f8efdd]"
+            >
+              ¡CARTA!
+            </button>
+            <a
+              href="#historia"
+              onClick={() => {
+                setCurrentView('home');
+                setMobileMenuOpen(false);
+              }}
+              className="font-display text-5xl uppercase text-[#f8efdd] transition-colors hover:text-[#ffb000]"
+            >
+              HISTORIA
+            </a>
           </nav>
 
           <div className="flex items-center justify-between border-t border-[#f8efdd]/15 pt-5">
