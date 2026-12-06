@@ -34,9 +34,22 @@ export default function App() {
   const [cart, setCart] = useState<Record<string, { item: MenuItem; qty: number }>>({});
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [navVisible, setNavVisible] = useState(true);
+  const [footerRevealed, setFooterRevealed] = useState(false);
   const scrollProgressRef = useRef(0);
   const stageWrapperRef = useRef<HTMLDivElement>(null);
+  const footerWordmarkRef = useRef<HTMLDivElement>(null);
   const lastScrollYRef = useRef(0);
+
+  useEffect(() => {
+    const el = footerWordmarkRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setFooterRevealed(entry.isIntersecting),
+      { threshold: 0.15 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const onScroll = () => {
@@ -476,9 +489,17 @@ export default function App() {
           </div>
         </div>
 
-        {/* Monumental cropped yellow GALINDO wordmark at bottom (Chispa signature) */}
-        <div className="pointer-events-none mt-12 select-none overflow-hidden text-center leading-none">
-          <span className="font-display block translate-y-[18%] text-[22vw] leading-none text-[#ffb000]">
+        {/* Monumental cropped yellow GALINDO wordmark at bottom (rises on scroll into footer like Chispa) */}
+        <div
+          ref={footerWordmarkRef}
+          className="pointer-events-none mt-12 select-none overflow-hidden text-center leading-none"
+        >
+          <span
+            className="font-display block text-[22vw] leading-none text-[#ffb000] transition-transform duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)]"
+            style={{
+              transform: footerRevealed ? 'translateY(16%)' : 'translateY(105%)',
+            }}
+          >
             GALINDO
           </span>
         </div>
