@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { Plus, Minus } from 'lucide-react';
 import {
   MENU_CATEGORIES,
@@ -14,7 +14,7 @@ interface ChispaMenuSectionProps {
   onRemove: (itemId: string) => void;
 }
 
-export function ChispaMenuSection({
+export const ChispaMenuSection = memo(function ChispaMenuSection({
   cart,
   onAdd,
   onRemove,
@@ -128,4 +128,4 @@ export function ChispaMenuSection({
       </div>
     </section>
   );
-}
+});
