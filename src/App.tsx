@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, MapPin, Clock, MessageCircle, X, Plus, Minus } from 'lucide-react';
+import { ArrowRight, MapPin, Clock, MessageCircle, X, Plus, Minus, Menu } from 'lucide-react';
 import {
   CHISPA_FLAVORS,
   ChispaGelatoStage3D,
@@ -33,6 +33,7 @@ export default function App() {
   const [scoopsCount, setScoopsCount] = useState<1 | 2 | 3>(2);
   const [cart, setCart] = useState<Record<string, { item: MenuItem; qty: number }>>({});
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [navVisible, setNavVisible] = useState(true);
   const [stageActive, setStageActive] = useState(true);
   const [footerRevealed, setFooterRevealed] = useState(false);
@@ -235,16 +236,26 @@ export default function App() {
             </a>
           </nav>
 
-          {/* Right Cream Pill Button (like Chispa's "Hielera 0") */}
-          <button
-            onClick={() => setDrawerOpen(true)}
-            className="flex items-center gap-2.5 rounded-full bg-[#f8efdd] py-1.5 pr-2 pl-4 text-sm font-bold text-[#1a1220] shadow-md transition-transform hover:scale-105"
-          >
-            <span>Pedido</span>
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#ffb000] text-xs font-extrabold text-[#1a1220]">
-              {totalItems}
-            </span>
-          </button>
+          {/* Right Cream Pill Button + Mobile Hamburger (Chispa style) */}
+          <div className="flex items-center gap-2.5">
+            <button
+              onClick={() => setDrawerOpen(true)}
+              className="flex items-center gap-2 rounded-full bg-[#f8efdd] py-1.5 pr-1.5 pl-3.5 text-xs font-bold text-[#1a1220] shadow-md transition-transform hover:scale-105 sm:gap-2.5 sm:pr-2 sm:pl-4 sm:text-sm"
+            >
+              <span>Pedido</span>
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#ffb000] text-xs font-extrabold text-[#1a1220] sm:h-7 sm:w-7">
+                {totalItems}
+              </span>
+            </button>
+
+            <button
+              onClick={() => setMobileMenuOpen(true)}
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f8efdd] text-[#1a1220] shadow-md transition-transform active:scale-95 md:hidden"
+              aria-label="Abrir menú"
+            >
+              <Menu className="h-4 w-4 stroke-[2.5]" />
+            </button>
+          </div>
         </div>
       </header>
 
@@ -630,6 +641,60 @@ export default function App() {
           </a>
         </div>
       </footer>
+
+      {/* Full-Screen Mobile Hamburger Menu (Chispa style) */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 flex flex-col justify-between bg-[#1a1220] px-6 py-6 text-[#f8efdd] md:hidden">
+          <div className="flex items-center justify-between">
+            <span className="font-display text-2xl tracking-tight text-[#ffb000]">
+              GALINDO
+            </span>
+            <button
+              onClick={() => setMobileMenuOpen(false)}
+              className="font-mono-label inline-flex items-center gap-1.5 rounded-full border border-[#f8efdd]/40 px-4 py-1.5 text-xs font-bold text-[#f8efdd]"
+            >
+              CERRAR <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          <nav className="flex flex-col gap-5">
+            {[
+              { label: 'INICIO', href: '#top' },
+              { label: 'SABORES', href: '#sabores' },
+              { label: 'LA CARTA', href: '#carta' },
+              { label: 'HISTORIA', href: '#historia' },
+            ].map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className="font-display text-5xl uppercase text-[#f8efdd] transition-colors hover:text-[#ffb000]"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="flex items-center justify-between border-t border-[#f8efdd]/15 pt-5">
+            <a
+              href={GOOGLE_MAPS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono-label text-xs text-[#ffb000]"
+            >
+              GOOGLE MAPS →
+            </a>
+            <a
+              href={`https://wa.me/${SHOP_INFO.whatsappNumber}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono-label text-xs text-[#f8efdd]"
+            >
+              WHATSAPP →
+            </a>
+          </div>
+        </div>
+      )}
 
       {/* Slide-out Cart Drawer (Chispa's "Hielera" drawer) */}
       {drawerOpen && (
