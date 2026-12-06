@@ -388,32 +388,6 @@ export default function App() {
         </section>
       </div>
 
-      {/* INFINITE MARQUEE RIBBON (Chispa-style GPU ticker) */}
-      <div className="relative z-20 overflow-hidden border-y-2 border-[#1a1220] bg-[#ffb000] py-3.5 text-[#1a1220]">
-        <div className="animate-marquee">
-          {[0, 1].map((dup) => (
-            <div key={dup} className="flex shrink-0 items-center gap-8 pr-8">
-              {[
-                'BARQUILLOS SAN FRANCISCO',
-                'SIMPLE $1.500',
-                'DOBLE $2.000',
-                'TRIPLE $3.500',
-                'HAMBURGUESA DE GALINDO',
-                'CHORRILLANA DE GALINDO',
-                'GELATERÍA ARTESANAL',
-              ].map((phrase, idx) => (
-                <span key={idx} className="flex items-center gap-8">
-                  <span className="font-display text-lg uppercase tracking-tight sm:text-2xl">
-                    {phrase}
-                  </span>
-                  <span className="text-lg text-[#1a1220]">★</span>
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-
       {/* SECTION 3: SOLID CREAM (#f8efdd) — LA CARTA */}
       <ChispaMenuSection
         cart={cart}
@@ -479,6 +453,32 @@ export default function App() {
           </div>
         </div>
       </section>
+
+      {/* INFINITE MARQUEE RIBBON (Chispa-style dark ink ticker right before footer) */}
+      <div className="relative z-20 overflow-hidden border-y border-[#f8efdd]/15 bg-[#1a1220] py-4 text-[#f8efdd]">
+        <div className="animate-marquee">
+          {[0, 1].map((dup) => (
+            <div key={dup} className="flex shrink-0 items-center gap-8 pr-8">
+              {[
+                'BARQUILLOS SAN FRANCISCO',
+                'SIMPLE $1.500',
+                'DOBLE $2.000',
+                'TRIPLE $3.500',
+                'HAMBURGUESA DE GALINDO',
+                'CHORRILLANA DE GALINDO',
+                'GELATERÍA ARTESANAL',
+              ].map((phrase, idx) => (
+                <span key={idx} className="flex items-center gap-8">
+                  <span className="font-display text-lg uppercase tracking-tight sm:text-2xl">
+                    {phrase}
+                  </span>
+                  <span className="text-lg text-[#ffb000]">★</span>
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
 
       {/* SECTION 5: CAFE ROBLE FOOTER (with giant golden GALINDO wordmark) */}
       <footer className="relative z-20 overflow-hidden bg-[#4A2E1B] pt-20 text-[#f8efdd]">
