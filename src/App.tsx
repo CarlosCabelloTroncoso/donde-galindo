@@ -39,9 +39,11 @@ export default function App() {
   const scrollProgressRef = useRef(0);
   const stageWrapperRef = useRef<HTMLDivElement>(null);
   const saboresTrackRef = useRef<HTMLElement>(null);
+  const marqueeTrackRef = useRef<HTMLDivElement>(null);
   const footerWordmarkRef = useRef<HTMLDivElement>(null);
   const lastScrollYRef = useRef(0);
   const lastFlavorIdxRef = useRef(0);
+  const scrollVelocityRef = useRef(0);
 
   useEffect(() => {
     const el = stageWrapperRef.current;
@@ -66,13 +68,43 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    let rafId = 0;
+    let offsetX = 0;
+
+    const tick = () => {
+      const el = marqueeTrackRef.current;
+      if (el) {
+        const halfWidth = el.scrollWidth / 2;
+        if (halfWidth > 0) {
+          // Gentle idle drift to the left + scroll velocity (down = left, up = right)
+          offsetX -= 0.45 + scrollVelocityRef.current * 0.35;
+          scrollVelocityRef.current *= 0.88; // smooth inertia decay
+
+          // Seamless infinite wrap
+          if (offsetX <= -halfWidth) offsetX += halfWidth;
+          if (offsetX > 0) offsetX -= halfWidth;
+
+          el.style.transform = `translate3d(${offsetX.toFixed(2)}px, 0, 0)`;
+        }
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, []);
+
+  useEffect(() => {
     const onScroll = () => {
       const currentY = window.scrollY;
+      const deltaY = currentY - lastScrollYRef.current;
+      scrollVelocityRef.current = Math.max(-45, Math.min(45, scrollVelocityRef.current + deltaY * 0.5));
+
       if (currentY < 40) {
         setNavVisible(true);
-      } else if (currentY > lastScrollYRef.current + 8) {
+      } else if (deltaY > 8) {
         setNavVisible(false);
-      } else if (currentY < lastScrollYRef.current - 8) {
+      } else if (deltaY < -8) {
         setNavVisible(true);
       }
       lastScrollYRef.current = currentY;
@@ -400,9 +432,12 @@ export default function App() {
         id="historia"
         className="relative z-20 overflow-hidden bg-[#1a1220] pt-14 pb-24 text-[#f8efdd] sm:pt-20"
       >
-        {/* Monumental Yellow Marquee (identical to Chispa's "DEL PUESTO A LA LATA") */}
+        {/* Monumental Yellow Marquee (Chispa-exact: slow idle drift + scroll-direction physics) */}
         <div className="mb-16 overflow-hidden sm:mb-20">
-          <div className="animate-marquee">
+          <div
+            ref={marqueeTrackRef}
+            className="flex w-max will-change-transform"
+          >
             {[0, 1].map((dup) => (
               <div key={dup} className="flex shrink-0 items-center gap-10 pr-10 sm:gap-14 sm:pr-14">
                 {[
