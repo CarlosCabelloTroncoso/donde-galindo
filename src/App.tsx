@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, MapPin, Clock, MessageCircle, X, Plus, Minus, Menu } from 'lucide-react';
 import {
   CHISPA_FLAVORS,
@@ -7,6 +7,7 @@ import {
 } from './components/ChispaGelatoStage3D';
 import { ChispaMenuSection } from './components/ChispaMenuSection';
 import { CartaPage } from './components/CartaPage';
+import { CartaCurtain } from './components/CartaCurtain';
 import { MENU_ITEMS, SHOP_INFO, formatCLP, type MenuItem } from './data/menu';
 
 const GOOGLE_MAPS_URL = 'https://share.google/oyM2kPDKGUhSfeERl';
@@ -36,6 +37,25 @@ export default function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [currentView, setCurrentView] = useState<'home' | 'carta'>('home');
+  const [curtain, setCurtain] = useState<{ active: boolean; target: 'home' | 'carta'; label: string }>({
+    active: false,
+    target: 'carta',
+    label: '¡Carta!',
+  });
+
+  const navigateWithCurtain = useCallback((target: 'home' | 'carta', label: string) => {
+    setMobileMenuOpen(false);
+    setCurtain({ active: true, target, label });
+  }, []);
+
+  const handleCurtainMidpoint = useCallback(() => {
+    setCurrentView(curtain.target);
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [curtain.target]);
+
+  const handleCurtainComplete = useCallback(() => {
+    setCurtain((prev) => ({ ...prev, active: false }));
+  }, []);
   const [navVisible, setNavVisible] = useState(true);
   const [stageActive, setStageActive] = useState(true);
   const [footerRevealed, setFooterRevealed] = useState(false);
@@ -250,10 +270,7 @@ export default function App() {
               Sabores
             </a>
             <button
-              onClick={() => {
-                setCurrentView('carta');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
+              onClick={() => navigateWithCurtain('carta', '¡Carta!')}
               className="cursor-pointer transition-opacity hover:opacity-75"
             >
               ¡Carta!
@@ -295,10 +312,7 @@ export default function App() {
           cart={cart}
           onAdd={addToCart}
           onRemove={removeFromCart}
-          onBackHome={() => {
-            setCurrentView('home');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
+          onBackHome={() => navigateWithCurtain('home', 'GALINDO')}
         />
       ) : (
         <>
@@ -354,12 +368,12 @@ export default function App() {
                 >
                   Conoce los sabores <ArrowRight className="h-4 w-4" />
                 </a>
-                <a
-                  href="#carta"
-                  className="inline-flex items-center gap-1.5 border-b border-[#f8efdd] pb-1 text-xs font-medium text-[#f8efdd] transition-opacity hover:opacity-80 sm:text-sm"
+                <button
+                  onClick={() => navigateWithCurtain('carta', '¡Carta!')}
+                  className="inline-flex cursor-pointer items-center gap-1.5 border-b border-[#f8efdd] pb-1 text-xs font-medium text-[#f8efdd] transition-opacity hover:opacity-80 sm:text-sm"
                 >
                   o ver la carta <ArrowRight className="h-3.5 w-3.5" />
-                </a>
+                </button>
               </div>
             </div>
 
@@ -724,11 +738,7 @@ export default function App() {
               SABORES
             </a>
             <button
-              onClick={() => {
-                setCurrentView('carta');
-                setMobileMenuOpen(false);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
+              onClick={() => navigateWithCurtain('carta', '¡Carta!')}
               className="font-display text-left text-5xl uppercase text-[#ffb000] transition-colors hover:text-[#f8efdd]"
             >
               ¡CARTA!
@@ -839,6 +849,13 @@ export default function App() {
           </div>
         </div>
       )}
+      {/* Chispa-exact Liquid Wave Curtain Transition */}
+      <CartaCurtain
+        active={curtain.active}
+        label={curtain.label}
+        onMidpoint={handleCurtainMidpoint}
+        onComplete={handleCurtainComplete}
+      />
     </div>
   );
 }
