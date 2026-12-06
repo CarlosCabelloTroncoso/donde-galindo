@@ -4,6 +4,8 @@
   --papel: #f8efdd;
   --hueso: #ecdfc6;
   --tinta: #1a1220;
+  --roble: #4A2E1B;
+  --roble-oscuro: #331E10;
   --rosa: #d81560;
   --grana: #a80c48;
   --cempa: #ffb000;
@@ -24,8 +26,9 @@
   html {
     scroll-behavior: smooth;
     font-family: var(--f-body);
-    background-color: var(--rosa);
+    background-color: var(--roble);
     color: var(--papel);
+    overflow-x: hidden;
   }
 }
 
