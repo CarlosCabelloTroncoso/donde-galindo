@@ -28,7 +28,8 @@ export const SHOP_INFO = {
   tagline: 'Gelatería Artesanal & Restaurante',
   hoursWeekday: '12:30 a 21:00 hrs',
   closedDay: 'Martes cerrado',
-  whatsappNumber: '56900000000', // Reemplazar por el número real de Donde Galindo
+  whatsappNumber: '56956297905',
+  whatsappDisplay: '+56 9 5629 7905',
   coneBrand: 'Barquillos San Francisco',
 };
 
