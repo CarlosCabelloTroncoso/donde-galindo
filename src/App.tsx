@@ -6,6 +6,7 @@ import {
   type ChispaFlavor,
 } from './components/ChispaGelatoStage3D';
 import { ChispaMenuSection } from './components/ChispaMenuSection';
+import { GalindoLoader } from './components/GalindoLoader';
 import { MENU_ITEMS, SHOP_INFO, formatCLP, type MenuItem } from './data/menu';
 
 const GOOGLE_MAPS_URL = 'https://share.google/oyM2kPDKGUhSfeERl';
@@ -142,6 +143,7 @@ export default function App() {
       className="min-h-screen transition-colors duration-700"
       style={{ backgroundColor: activeFlavor.bg }}
     >
+      <GalindoLoader />
       {/* Chispa-exact Fixed Top Navbar (hides smoothly on scroll down) */}
       <header
         className={`fixed top-0 left-0 right-0 z-40 px-5 py-4 transition-all duration-300 ease-out sm:px-10 ${
