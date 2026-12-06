@@ -38,8 +38,10 @@ export default function App() {
   const [footerRevealed, setFooterRevealed] = useState(false);
   const scrollProgressRef = useRef(0);
   const stageWrapperRef = useRef<HTMLDivElement>(null);
+  const saboresTrackRef = useRef<HTMLElement>(null);
   const footerWordmarkRef = useRef<HTMLDivElement>(null);
   const lastScrollYRef = useRef(0);
+  const lastFlavorIdxRef = useRef(0);
 
   useEffect(() => {
     const el = stageWrapperRef.current;
@@ -83,6 +85,21 @@ export default function App() {
       const scrolled = Math.min(Math.max(-rect.top, 0), total);
       // Write directly to ref: ZERO React re-renders during scroll!
       scrollProgressRef.current = scrolled / total;
+
+      // Auto-cycle flavors smoothly as the user scrolls through #sabores (only updates state when index changes)
+      const track = saboresTrackRef.current;
+      if (track) {
+        const tRect = track.getBoundingClientRect();
+        const tScrollable = track.offsetHeight - window.innerHeight;
+        if (tScrollable > 0 && tRect.top <= 0 && tRect.bottom >= window.innerHeight) {
+          const localP = Math.min(Math.max(-tRect.top / tScrollable, 0), 0.999);
+          const idx = Math.floor(localP * CHISPA_FLAVORS.length);
+          if (idx !== lastFlavorIdxRef.current) {
+            lastFlavorIdxRef.current = idx;
+            setActiveFlavor(CHISPA_FLAVORS[idx]);
+          }
+        }
+      }
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -270,11 +287,13 @@ export default function App() {
           </div>
         </section>
 
-        {/* SECTION 2: (02) LOS SABORES Overlay over the SAME 3D Stage */}
+        {/* SECTION 2: (02) LOS SABORES — Scroll-driven flavor carousel (like Chispa!) */}
         <section
           id="sabores"
-          className="relative z-10 flex min-h-screen flex-col justify-between bg-gradient-to-t from-black/55 via-black/15 to-transparent px-4 py-16 sm:px-10 sm:py-20"
+          ref={saboresTrackRef}
+          className="relative z-10 h-[360vh]"
         >
+          <div className="sticky top-0 flex min-h-screen flex-col justify-between bg-gradient-to-t from-black/55 via-black/15 to-transparent px-4 py-16 sm:px-10 sm:py-20">
           <div className="mx-auto flex w-full max-w-[1440px] justify-between">
             <p className="font-mono-label text-[11px] text-[#f8efdd]/90 sm:text-xs">(02) LOS SABORES</p>
             <p className="font-mono-label text-[11px] text-[#f8efdd]/90 sm:text-xs">
@@ -341,12 +360,15 @@ export default function App() {
 
           {/* Bottom Circular Flavor Switcher */}
           <div className="mx-auto mt-4 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
-            {CHISPA_FLAVORS.map((flav) => {
+            {CHISPA_FLAVORS.map((flav, idx) => {
               const isSelected = flav.id === activeFlavor.id;
               return (
                 <button
                   key={flav.id}
-                  onClick={() => setActiveFlavor(flav)}
+                  onClick={() => {
+                    lastFlavorIdxRef.current = idx;
+                    setActiveFlavor(flav);
+                  }}
                   title={flav.name}
                   className={`flex h-11 w-11 items-center justify-center rounded-full border-2 transition-transform hover:scale-110 sm:h-14 sm:w-14 ${
                     isSelected
@@ -361,6 +383,7 @@ export default function App() {
                 </button>
               );
             })}
+          </div>
           </div>
         </section>
       </div>
