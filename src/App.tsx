@@ -388,6 +388,32 @@ export default function App() {
         </section>
       </div>
 
+      {/* INFINITE MARQUEE RIBBON (Chispa-style GPU ticker) */}
+      <div className="relative z-20 overflow-hidden border-y-2 border-[#1a1220] bg-[#ffb000] py-3.5 text-[#1a1220]">
+        <div className="animate-marquee">
+          {[0, 1].map((dup) => (
+            <div key={dup} className="flex shrink-0 items-center gap-8 pr-8">
+              {[
+                'BARQUILLOS SAN FRANCISCO',
+                'SIMPLE $1.500',
+                'DOBLE $2.000',
+                'TRIPLE $3.500',
+                'HAMBURGUESA DE GALINDO',
+                'CHORRILLANA DE GALINDO',
+                'GELATERÍA ARTESANAL',
+              ].map((phrase, idx) => (
+                <span key={idx} className="flex items-center gap-8">
+                  <span className="font-display text-lg uppercase tracking-tight sm:text-2xl">
+                    {phrase}
+                  </span>
+                  <span className="text-lg text-[#1a1220]">★</span>
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
       {/* SECTION 3: SOLID CREAM (#f8efdd) — LA CARTA */}
       <ChispaMenuSection
         cart={cart}
@@ -525,19 +551,26 @@ export default function App() {
           </div>
         </div>
 
-        {/* Monumental cropped yellow GALINDO wordmark at bottom (rises on scroll into footer like Chispa) */}
+        {/* Monumental cropped yellow GALINDO wordmark at bottom (rises on scroll + bouncy letter hover like Chispa) */}
         <div
           ref={footerWordmarkRef}
-          className="pointer-events-none mt-12 select-none overflow-hidden text-center leading-none"
+          className="mt-12 select-none overflow-hidden text-center leading-none"
         >
-          <span
-            className="font-display block text-[22vw] leading-none text-[#ffb000] transition-transform duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)]"
+          <div
+            className="font-display inline-flex justify-center text-[22vw] leading-none text-[#ffb000] transition-transform duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)]"
             style={{
               transform: footerRevealed ? 'translateY(16%)' : 'translateY(105%)',
             }}
           >
-            GALINDO
-          </span>
+            {'GALINDO'.split('').map((letter, idx) => (
+              <span
+                key={idx}
+                className="inline-block cursor-pointer transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-6 hover:scale-110 hover:rotate-[-4deg] hover:text-[#f8efdd]"
+              >
+                {letter}
+              </span>
+            ))}
+          </div>
         </div>
       </footer>
 
