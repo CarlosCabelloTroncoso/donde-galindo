@@ -76,6 +76,16 @@ export const ChispaMenuSection = memo(function ChispaMenuSection({
                 className="flex flex-col justify-between rounded-2xl border-2 border-[#1a1220] bg-[#f8efdd] p-5 shadow-[4px_4px_0px_#1a1220] transition-transform hover:-translate-y-0.5"
               >
                 <div>
+                  {item.image && (
+                    <div className="mb-3.5 overflow-hidden rounded-xl border border-[#1a1220]/20 bg-[#ecdfc6]">
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        loading="lazy"
+                        className="h-40 w-full object-cover"
+                      />
+                    </div>
+                  )}
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="font-display text-xl uppercase leading-tight text-[#1a1220]">
                       {item.name}
