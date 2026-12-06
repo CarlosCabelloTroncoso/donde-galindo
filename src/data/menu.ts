@@ -25,7 +25,7 @@ export interface MenuCategory {
 
 export const SHOP_INFO = {
   name: 'Donde Galindo',
-  tagline: 'Gelatería Artesanal & Restaurante',
+  tagline: 'Helados San Francisco · Calidad y Precio',
   hoursWeekday: '12:30 a 21:00 hrs',
   closedDay: 'Martes cerrado',
   whatsappNumber: '56956297905',
@@ -36,8 +36,8 @@ export const SHOP_INFO = {
 export const MENU_CATEGORIES: MenuCategory[] = [
   {
     id: 'heladeria',
-    label: 'Gelatería',
-    subtitle: 'Barquillos San Francisco · Calidad artesanal',
+    label: 'Heladería',
+    subtitle: 'Helados San Francisco · Calidad y Precio',
   },
   {
     id: 'novedad',
@@ -77,12 +77,12 @@ export const MENU_CATEGORIES: MenuCategory[] = [
 ];
 
 export const MENU_ITEMS: MenuItem[] = [
-  // Gelatería
+  // Heladería
   {
     id: 'helado-simple',
     name: 'Barquillo Simple',
     price: 1500,
-    description: '1 bola de gelato artesanal en crujiente Barquillo San Francisco.',
+    description: '1 bola de Helados San Francisco en crujiente barquillo.',
     badge: 'Clásico',
     category: 'heladeria',
   },
@@ -90,7 +90,7 @@ export const MENU_ITEMS: MenuItem[] = [
     id: 'helado-doble',
     name: 'Barquillo Doble',
     price: 2000,
-    description: '2 bolas de gelato a elección en Barquillo San Francisco.',
+    description: '2 bolas de Helados San Francisco a elección.',
     badge: 'Más pedido',
     category: 'heladeria',
   },
@@ -98,7 +98,7 @@ export const MENU_ITEMS: MenuItem[] = [
     id: 'helado-triple',
     name: 'Barquillo Triple',
     price: 3500,
-    description: '3 bolas generosas de gelato en Barquillo San Francisco.',
+    description: '3 bolas generosas de Helados San Francisco.',
     badge: 'Especial',
     category: 'heladeria',
   },
