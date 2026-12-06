@@ -410,15 +410,18 @@ export function ChispaGelatoStage3D({
   flavor,
   scoopsCount,
   scrollProgressRef,
+  active = true,
 }: {
   flavor: ChispaFlavor;
   scoopsCount: 1 | 2 | 3;
   scrollProgressRef: MutableRefObject<number>;
+  active?: boolean;
 }) {
   return (
     <div className="h-full w-full">
       <Canvas
-        dpr={[1, 1.5]}
+        frameloop={active ? 'always' : 'demand'}
+        dpr={[1, 1.25]}
         camera={{ position: [0, 0.65, 6.4], fov: 36 }}
         gl={{
           antialias: true,
