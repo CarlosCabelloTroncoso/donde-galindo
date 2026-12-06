@@ -350,18 +350,20 @@ function ScrollChoreographedStage({
     const p = THREE.MathUtils.clamp(scrollProgressRef.current, 0, 1);
     const damp = Math.min(1, delta * 7);
 
-    // 1. Camera scroll choreography + mouse parallax + responsive mobile zoom
+    // 1. Camera scroll choreography + mouse parallax + responsive mobile framing
     const isMobile = state.size.width < 768;
-    const baseZ = isMobile ? 7.8 : 6.4;
-    const zoomZ = isMobile ? 6.2 : 4.9;
-    const camX = Math.sin(p * Math.PI * 1.4) * (isMobile ? 0.55 : 1.15) + state.pointer.x * 0.35;
-    const camY = THREE.MathUtils.lerp(0.65, 1.05, p) + state.pointer.y * 0.2;
+    const baseZ = isMobile ? 7.2 : 6.4;
+    const zoomZ = isMobile ? 6.4 : 4.9;
+    const camX = Math.sin(p * Math.PI * 1.4) * (isMobile ? 0.35 : 1.15) + state.pointer.x * (isMobile ? 0.15 : 0.35);
+    const camY = THREE.MathUtils.lerp(isMobile ? 0.25 : 0.65, isMobile ? 0.45 : 1.05, p) + state.pointer.y * 0.2;
     const camZ = THREE.MathUtils.lerp(baseZ, zoomZ, Math.sin(p * Math.PI));
 
     state.camera.position.x = THREE.MathUtils.lerp(state.camera.position.x, camX, damp);
     state.camera.position.y = THREE.MathUtils.lerp(state.camera.position.y, camY, damp);
     state.camera.position.z = THREE.MathUtils.lerp(state.camera.position.z, camZ, damp);
-    state.camera.lookAt(0, THREE.MathUtils.lerp(0.15, 0.45, p), 0);
+    // On mobile, look slightly lower so the 3D ice cream cone sits cleanly in the UPPER half above the text!
+    const lookY = isMobile ? -0.65 : THREE.MathUtils.lerp(0.15, 0.45, p);
+    state.camera.lookAt(0, lookY, 0);
 
     // 2. Hero GLB cone 360° scroll rotation + playful tilt
     if (coneGroupRef.current) {
