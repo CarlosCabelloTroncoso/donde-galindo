@@ -33,10 +33,10 @@ export function ChispaMenuSection({
           <p className="font-mono-label text-xs font-medium text-[#1a1220]/70">
             (03) LA CARTA COMPLETA
           </p>
-          <h2 className="font-display mt-3 text-5xl uppercase text-[#1a1220] sm:text-7xl lg:text-[5.5rem]">
+          <h2 className="font-display mt-3 text-4xl uppercase text-[#1a1220] sm:text-6xl lg:text-[5.5rem]">
             SIMPLE, DOBLE, TRIPLE.
           </h2>
-          <p className="font-script -mt-2 text-5xl text-[#d81560] sm:text-6xl lg:text-7xl">
+          <p className="font-script -mt-1 text-4xl text-[#6E3F1D] sm:-mt-2 sm:text-6xl lg:text-7xl">
             pídelo todo.
           </p>
           <p className="mt-5 max-w-xl text-base text-[#1a1220]/75">
@@ -95,7 +95,7 @@ export function ChispaMenuSection({
                   {qty === 0 ? (
                     <button
                       onClick={() => onAdd(item)}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#1a1220] px-4 py-2 text-xs font-bold text-[#f8efdd] transition-colors hover:bg-[#d81560]"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#1a1220] px-4 py-2 text-xs font-bold text-[#f8efdd] transition-colors hover:bg-[#6E3F1D]"
                     >
                       Agregar <Plus className="h-3.5 w-3.5" />
                     </button>
@@ -113,7 +113,7 @@ export function ChispaMenuSection({
                       </span>
                       <button
                         onClick={() => onAdd(item)}
-                        className="flex h-7 w-7 items-center justify-center rounded-full bg-[#d81560] text-[#f8efdd]"
+                        className="flex h-7 w-7 items-center justify-center rounded-full bg-[#6E3F1D] text-[#f8efdd]"
                         aria-label="Agregar"
                       >
                         <Plus className="h-3.5 w-3.5" />
