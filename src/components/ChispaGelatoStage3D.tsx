@@ -94,6 +94,62 @@ export const CHISPA_FLAVORS: ChispaFlavor[] = [
     tintColor: '#ffd4df',
     ratings: { dulce: 3, cremoso: 4, frutal: 5, crujiente: 5 },
   },
+  {
+    id: 'brownie',
+    number: 'N° 06',
+    code: 'BROWNIE',
+    name: 'BROWNIE',
+    subtitle: 'Chocolate intenso con trozos húmedos de brownie recién horneado.',
+    description: 'Cacao oscuro y textura irresistible en Barquillo San Francisco.',
+    bg: '#3B2318',
+    stageColor: '#7A513E',
+    archColor: '#26140C',
+    accentColor: '#ffb000',
+    tintColor: '#6b3e26',
+    ratings: { dulce: 5, cremoso: 5, frutal: 1, crujiente: 5 },
+  },
+  {
+    id: 'platano-manjar',
+    number: 'N° 07',
+    code: 'PLÁTANO MANJAR',
+    name: 'PLÁTANO MANJAR',
+    subtitle: 'Plátano maduro cremoso veteado con manjar casero chileno.',
+    description: 'Dulce, nostálgico y absolutamente adictivo.',
+    bg: '#B56B1E',
+    stageColor: '#E3A45F',
+    archColor: '#8A4E10',
+    accentColor: '#ffb000',
+    tintColor: '#f5d98c',
+    ratings: { dulce: 5, cremoso: 5, frutal: 4, crujiente: 5 },
+  },
+  {
+    id: 'pie-limon',
+    number: 'N° 08',
+    code: 'PIE DE LIMÓN',
+    name: 'PIE DE LIMÓN',
+    subtitle: 'Cremoso de limón sutil con merengue suave y galleta molida.',
+    description: 'El equilibrio perfecto entre acidez cítrica y dulzor.',
+    bg: '#5F7D2A',
+    stageColor: '#A6C26D',
+    archColor: '#42591B',
+    accentColor: '#ffb000',
+    tintColor: '#f7f2b8',
+    ratings: { dulce: 4, cremoso: 4, frutal: 5, crujiente: 5 },
+  },
+  {
+    id: 'tres-leches',
+    number: 'N° 09',
+    code: 'TRES LECHES',
+    name: 'TRES LECHES',
+    subtitle: 'Inspirado en el clásico postre chileno con notas de leche condensada.',
+    description: 'Ultra cremoso y suave en cada bocado.',
+    bg: '#7D4E38',
+    stageColor: '#BA8B72',
+    archColor: '#593423',
+    accentColor: '#ffb000',
+    tintColor: '#faf0df',
+    ratings: { dulce: 5, cremoso: 5, frutal: 1, crujiente: 5 },
+  },
 ];
 
 function RealisticHeladoGLB({
@@ -112,6 +168,10 @@ function RealisticHeladoGLB({
     pistacho: 2,
     vainilla: 3,
     frambuesa: 4,
+    brownie: 5,
+    'platano-manjar': 6,
+    'pie-limon': 7,
+    'tres-leches': 8,
   };
 
   // Clone once, normalize scale, and attach procedural flavor shader to the top ice-cream half only
@@ -205,13 +265,33 @@ function RealisticHeladoGLB({
                     vec3 van = mix(vec3(0.96, 0.89, 0.74), vec3(0.99, 0.94, 0.82), swirl);
                     float specks = smoothstep(0.84, 0.89, nFine);
                     targetCol = mix(van, vec3(0.22, 0.14, 0.08), specks * 0.7);
-                  } else {
-                    // 4: Frambuesa & Crema (vetas de frambuesa + crema + semillitas)
+                  } else if (uFlavorMode < 4.5) {
+                    // 4: Frambuesa & Crema
                     vec3 berry = vec3(0.82, 0.16, 0.36);
                     vec3 cream = vec3(0.98, 0.88, 0.90);
                     vec3 marbled = mix(berry, cream, smoothstep(0.35, 0.75, swirl));
                     float seeds = smoothstep(0.82, 0.87, nFine);
                     targetCol = mix(marbled, vec3(0.45, 0.06, 0.16), seeds * 0.65);
+                  } else if (uFlavorMode < 5.5) {
+                    // 5: Brownie (chocolate intenso + trozos oscuros de brownie)
+                    vec3 choco = mix(vec3(0.28, 0.15, 0.09), vec3(0.36, 0.20, 0.12), swirl);
+                    float chunks = smoothstep(0.66, 0.74, nBig);
+                    targetCol = mix(choco, vec3(0.11, 0.06, 0.04), chunks * 0.85);
+                  } else if (uFlavorMode < 6.5) {
+                    // 6: Plátano Manjar (plátano cremoso + vetas de manjar)
+                    vec3 banana = vec3(0.96, 0.87, 0.56);
+                    vec3 manjar = vec3(0.62, 0.34, 0.12);
+                    targetCol = mix(banana, manjar, smoothstep(0.42, 0.72, swirl));
+                  } else if (uFlavorMode < 7.5) {
+                    // 7: Pie de Limón (crema cítrica + merengue + galleta molida)
+                    vec3 lemon = mix(vec3(0.96, 0.93, 0.62), vec3(0.99, 0.98, 0.92), smoothstep(0.4, 0.75, swirl));
+                    float crust = smoothstep(0.76, 0.83, nFine);
+                    targetCol = mix(lemon, vec3(0.76, 0.55, 0.28), crust * 0.7);
+                  } else {
+                    // 8: Tres Leches (crema tibia + toques dorados de caramelo)
+                    vec3 milk = mix(vec3(0.98, 0.94, 0.86), vec3(0.95, 0.88, 0.76), swirl);
+                    float caramel = smoothstep(0.74, 0.82, nBig);
+                    targetCol = mix(milk, vec3(0.74, 0.48, 0.22), caramel * 0.65);
                   }
 
                   // Preserve subtle original shading luminance for realism
